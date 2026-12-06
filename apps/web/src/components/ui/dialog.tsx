@@ -6,6 +6,7 @@ import { Dialog as DialogPrimitive } from "radix-ui"
 
 import { Button } from "@/components/ui/button"
 import { X } from "@phosphor-icons/react";
+import { underAlert } from "@/lib/alertGuard"
 
 function Dialog({
   ...props
@@ -65,6 +66,8 @@ function DialogContent({
           className
         )}
         {...props}
+        onInteractOutside={underAlert(props.onInteractOutside)}
+        onEscapeKeyDown={underAlert(props.onEscapeKeyDown)}
       >
         {children}
         {showCloseButton && (

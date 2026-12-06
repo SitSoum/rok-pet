@@ -2,7 +2,7 @@
 
 import { useRouter } from "next/navigation";
 import { useState } from "react";
-import { toast } from "sonner";
+import { alertError, alertSuccess } from "@/lib/alert";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 import { TextAreaField } from "@/components/form/TextField";
@@ -39,12 +39,12 @@ export function ReasonDialog({
     setBusy(true);
     try {
       await api(endpoint, { method: "POST", json: { reason: reason.trim() || undefined } });
-      toast.success("Done. It's in the audit log.");
+      alertSuccess("Done. It's in the audit log.");
       setOpen(false);
       setReason("");
       router.refresh();
     } catch (err) {
-      toast.error(err instanceof ApiError ? `Could not do that (${err.code}).` : "Could not do that.");
+      alertError(err instanceof ApiError ? `Could not do that (${err.code}).` : "Could not do that.");
     } finally {
       setBusy(false);
     }

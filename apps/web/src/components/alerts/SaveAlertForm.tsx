@@ -4,7 +4,7 @@ import type { SavedFilters } from "@rokpet/core/alerts/savedSearch.rules";
 import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
 import { useState } from "react";
-import { toast } from "sonner";
+import { alertError, alertSuccess } from "@/lib/alert";
 import { TextField } from "@/components/form/TextField";
 import { Button } from "@/components/ui/button";
 import { api } from "@/lib/api";
@@ -30,11 +30,11 @@ export function SaveAlertForm({ filters, fingerprint, signedIn }: { filters: Sav
     setBusy(true);
     try {
       await api("/api/saved-searches", { method: "POST", json: { filters, fingerprint, email: signedIn ? undefined : email } });
-      toast.success(t("savedToast"));
+      alertSuccess(t("savedToast"));
       if (signedIn) router.push("/saved");
       else setDone(true);
     } catch (err) {
-      toast.error(errorText(err));
+      alertError(errorText(err));
       setBusy(false);
     }
   };

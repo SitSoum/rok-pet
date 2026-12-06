@@ -6,7 +6,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useFormatter, useTranslations } from "next-intl";
 import { useState } from "react";
-import { toast } from "sonner";
+import { alertError } from "@/lib/alert";
 import { KindBadge, StatusBadge } from "@/components/pets/Badges";
 import { PetPhoto } from "@/components/pets/PetPhoto";
 import { petTitle } from "@/components/pets/petTitle";
@@ -36,7 +36,7 @@ export function MyPostRow({ post }: { post: Row }) {
       if (outcome === "home") router.push(`/posts/${post.id}/home`);
       else router.refresh();
     } catch (err) {
-      toast.error(errorText(err));
+      alertError(errorText(err));
     }
   };
 

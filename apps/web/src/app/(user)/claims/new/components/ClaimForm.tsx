@@ -4,7 +4,7 @@ import type { PostCard } from "@rokpet/core/posts/post.view";
 import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
 import { useState } from "react";
-import { toast } from "sonner";
+import { alertError } from "@/lib/alert";
 import { BottomBar } from "@/components/feedback/BottomBar";
 import { SafetyNote } from "@/components/feedback/Note";
 import { Chip } from "@/components/form/ChipGroup";
@@ -46,7 +46,7 @@ export function ClaimForm({ found, lostOptions, lostId: firstLostId }: { found: 
     } catch (err) {
       setSending(false);
       if (err instanceof ApiError && err.fields?.answerText) setError(errorText(err.fields.answerText));
-      else toast.error(errorText(err));
+      else alertError(errorText(err));
     }
   };
 

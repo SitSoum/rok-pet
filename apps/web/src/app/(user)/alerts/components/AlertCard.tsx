@@ -6,7 +6,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useFormatter, useTranslations } from "next-intl";
 import { useState } from "react";
-import { toast } from "sonner";
+import { alertError, alertSuccess } from "@/lib/alert";
 import { PetPhoto } from "@/components/pets/PetPhoto";
 import { Button } from "@/components/ui/button";
 import { api } from "@/lib/api";
@@ -34,10 +34,10 @@ export function AlertCard({ alert }: { alert: AlertItem }) {
     setBusy(true);
     try {
       await mark("not_mine");
-      toast.success(t("markedNotMine"));
+      alertSuccess(t("markedNotMine"));
       router.refresh();
     } catch (err) {
-      toast.error(errorText(err));
+      alertError(errorText(err));
       setBusy(false);
     }
   };

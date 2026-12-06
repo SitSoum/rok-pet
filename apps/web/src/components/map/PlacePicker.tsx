@@ -4,7 +4,7 @@ import { parseLatLng, type LatLng } from "@rokpet/core/shared/geo";
 import { Crosshair, GlobeHemisphereEast, MapPin } from "@phosphor-icons/react";
 import { useTranslations } from "next-intl";
 import { useState } from "react";
-import { toast } from "sonner";
+import { alertError } from "@/lib/alert";
 import { TextAreaField, TextField } from "@/components/form/TextField";
 import { Button } from "@/components/ui/button";
 import { Sheet, SheetContent, SheetHeader, SheetTitle } from "@/components/ui/sheet";
@@ -62,7 +62,7 @@ export function PlacePicker({
   };
 
   const useMyLocation = () => {
-    if (!navigator.geolocation) return toast.error(t("locationDenied"));
+    if (!navigator.geolocation) return alertError(t("locationDenied"));
     setLocating(true);
     navigator.geolocation.getCurrentPosition(
       async ({ coords }) => {
@@ -71,7 +71,7 @@ export function PlacePicker({
       },
       () => {
         setLocating(false);
-        toast.error(t("locationDenied"));
+        alertError(t("locationDenied"));
       },
       { enableHighAccuracy: true, timeout: 15_000 },
     );

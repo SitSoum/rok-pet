@@ -5,7 +5,7 @@ import { Trash } from "@phosphor-icons/react";
 import { useRouter } from "next/navigation";
 import { useFormatter, useTranslations } from "next-intl";
 import { useState } from "react";
-import { toast } from "sonner";
+import { alertError } from "@/lib/alert";
 import { filterWords } from "@/components/alerts/filterWords";
 import { Switch } from "@/components/ui/switch";
 import { api } from "@/lib/api";
@@ -27,7 +27,7 @@ export function SavedRow({ search }: { search: SavedSearchView }) {
       router.refresh();
     } catch (err) {
       setOn(!next);
-      toast.error(errorText(err));
+      alertError(errorText(err));
     }
   };
 
@@ -36,7 +36,7 @@ export function SavedRow({ search }: { search: SavedSearchView }) {
       await api(`/api/saved-searches/${search.id}`, { method: "DELETE" });
       router.refresh();
     } catch (err) {
-      toast.error(errorText(err));
+      alertError(errorText(err));
     }
   };
 

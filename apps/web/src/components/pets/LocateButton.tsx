@@ -4,7 +4,7 @@ import { GpsFix } from "@phosphor-icons/react";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { useTranslations } from "next-intl";
 import { useState } from "react";
-import { toast } from "sonner";
+import { alertError } from "@/lib/alert";
 
 // =========================
 // LOCATE BUTTON
@@ -20,7 +20,7 @@ export function LocateButton() {
   const located = params.has("lat");
 
   const locate = () => {
-    if (!navigator.geolocation) return toast.error(t("form.locationDenied"));
+    if (!navigator.geolocation) return alertError(t("form.locationDenied"));
     setBusy(true);
     navigator.geolocation.getCurrentPosition(
       ({ coords }) => {
@@ -31,7 +31,7 @@ export function LocateButton() {
         setBusy(false);
       },
       () => {
-        toast.error(t("form.locationDenied"));
+        alertError(t("form.locationDenied"));
         setBusy(false);
       },
       { enableHighAccuracy: false, timeout: 10_000, maximumAge: 300_000 },

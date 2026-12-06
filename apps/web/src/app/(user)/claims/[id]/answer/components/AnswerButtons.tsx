@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
 import { useState } from "react";
-import { toast } from "sonner";
+import { alertError } from "@/lib/alert";
 import { BottomBar } from "@/components/feedback/BottomBar";
 import { Button } from "@/components/ui/button";
 import { api } from "@/lib/api";
@@ -23,7 +23,7 @@ export function AnswerButtons({ claimId, phoneVerified }: { claimId: string; pho
       await api(`/api/claims/${claimId}/answer`, { method: "POST", json: { yes } });
       router.refresh();
     } catch (err) {
-      toast.error(errorText(err));
+      alertError(errorText(err));
       setBusy(false);
     }
   };

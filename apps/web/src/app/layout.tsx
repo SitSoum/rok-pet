@@ -2,7 +2,6 @@ import type { Metadata, Viewport } from "next";
 import { Kantumruy_Pro, Quicksand } from "next/font/google";
 import { NextIntlClientProvider } from "next-intl";
 import { getLocale } from "next-intl/server";
-import { Toaster } from "@/components/ui/sonner";
 import { cn } from "@/lib/utils";
 import "./globals.css";
 import { Providers } from "./providers";
@@ -31,7 +30,6 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
         <NextIntlClientProvider>
           <Providers>
             {children}
-            <Toaster position="top-center" />
           </Providers>
         </NextIntlClientProvider>
       </body>

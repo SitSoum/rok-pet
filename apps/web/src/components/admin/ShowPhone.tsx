@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { toast } from "sonner";
+import { alertError } from "@/lib/alert";
 import { api } from "@/lib/api";
 
 // "012 *** 678" until Show is pressed. Every press is logged (FR-24).
@@ -12,7 +12,7 @@ export function ShowPhone({ userId, masked }: { userId: string; masked: string |
     try {
       setPhone((await api<{ phone: string }>(`/api/admin/users/${userId}/phone`, { method: "POST" })).phone);
     } catch {
-      toast.error("Could not show the number.");
+      alertError("Could not show the number.");
     }
   };
   return (

@@ -2,7 +2,7 @@
 
 import { useRouter } from "next/navigation";
 import { useState } from "react";
-import { toast } from "sonner";
+import { alertError, alertSuccess } from "@/lib/alert";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 import { SelectField, TextField } from "@/components/form/TextField";
@@ -31,7 +31,7 @@ export function LandmarkDialog({ landmark }: { landmark?: Landmark }) {
     e.preventDefault();
     const [lat, lng] = form.where.split(",").map((v) => Number(v.trim()));
     if (!Number.isFinite(lat) || !Number.isFinite(lng)) {
-      toast.error('Write the place as "latitude, longitude".');
+      alertError('Write the place as "latitude, longitude".');
       return;
     }
     setBusy(true);
@@ -40,11 +40,11 @@ export function LandmarkDialog({ landmark }: { landmark?: Landmark }) {
         method: "POST",
         json: { nameEn: form.nameEn, nameKm: form.nameKm, kind: form.kind, lat, lng },
       });
-      toast.success("Saved. It's in the audit log.");
+      alertSuccess("Saved. It's in the audit log.");
       setOpen(false);
       router.refresh();
     } catch (err) {
-      toast.error(saveError(err));
+      alertError(saveError(err));
     } finally {
       setBusy(false);
     }

@@ -6,6 +6,7 @@ import { Dialog as SheetPrimitive } from "radix-ui"
 
 import { Button } from "@/components/ui/button"
 import { X } from "@phosphor-icons/react";
+import { underAlert } from "@/lib/alertGuard"
 
 function Sheet({ ...props }: React.ComponentProps<typeof SheetPrimitive.Root>) {
   return <SheetPrimitive.Root data-slot="sheet" {...props} />
@@ -66,6 +67,8 @@ function SheetContent({
           className
         )}
         {...props}
+        onInteractOutside={underAlert(props.onInteractOutside)}
+        onEscapeKeyDown={underAlert(props.onEscapeKeyDown)}
       >
         {children}
         {showCloseButton && (

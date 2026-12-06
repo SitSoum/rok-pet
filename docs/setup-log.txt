@@ -529,6 +529,35 @@ message clearing, the step slides both ways, the bar fill, one bounce per tap, t
 Not checked live: the Send spinner (it would create a real post) and the reduced-motion setting.
 
 -----------------------------------------------------------------
+6 Dec 2026  19. SweetAlert2, loading skeletons, lists that load as you scroll
+-----------------------------------------------------------------
+Commands:
+  apps/web:  bun add sweetalert2
+  apps/web:  bun remove sonner
+Changes to generated files:
+  apps/web/package.json, bun.lock   CHANGED (sweetalert2 added, sonner removed)
+  apps/web/src/components/ui/sonner.tsx   REMOVED (no toasts left)
+  apps/web/src/components/ui/sheet.tsx, dialog.tsx   CHANGED: they stay open while an alert is
+    on top (lib/alertGuard.ts), so tapping OK does not close a half-filled form
+
+Changed:
+  Every success and error message (25 places) is a SweetAlert2 popup (lib/alert.ts): success
+  shows a tick and closes by itself; an error shows a cross and waits for OK ("យល់ព្រម" in Khmer).
+  Site font and colours; no movement when motion is off.
+  Loading skeletons (components/feedback/Skeletons.tsx, "skeleton" shimmer in globals.css) in
+  loading.tsx for home, search, photo search, map, a post, the post form, finish, stop, saved
+  search, every signed-in page and the staff pages. The post form shows one while it reads the
+  draft from the device.
+  Home and search load the next 20 posts by themselves near the end of the list (grey cards
+  while loading, "Try again" if it fails, "That's all for now." at the end). Staff tables keep
+  their page buttons.
+
+Checked: typecheck and lint. In the browser at 375 px with 45 test posts added and removed after:
+20, then 40, then 48 cards and the end line. Skeletons on a temporary page (removed). A success
+alert (link copied), an error alert (location off), and an error over the report sheet: OK keeps
+the sheet open.
+
+-----------------------------------------------------------------
 NEXT ENTRIES: copy this shape
 -----------------------------------------------------------------
 Date  number. What

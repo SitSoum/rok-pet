@@ -5,7 +5,7 @@ import { Flag, Printer, ShareNetwork } from "@phosphor-icons/react";
 import Link from "next/link";
 import { useTranslations } from "next-intl";
 import { useState } from "react";
-import { toast } from "sonner";
+import { alertSuccess } from "@/lib/alert";
 import { BottomBar } from "@/components/feedback/BottomBar";
 import { SafetyNote } from "@/components/feedback/Note";
 import { Button } from "@/components/ui/button";
@@ -27,7 +27,7 @@ export function PostActions({ post, signedIn }: { post: PostDetail; signedIn: bo
       await navigator.share({ title: t("postPage.shareText"), url }).catch(() => undefined);
     } else {
       await navigator.clipboard.writeText(url);
-      toast.success(t("postPage.linkCopied"));
+      alertSuccess(t("postPage.linkCopied"));
     }
   };
 

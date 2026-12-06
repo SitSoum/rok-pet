@@ -4,7 +4,7 @@ import { MAX_PHOTOS } from "@rokpet/core/shared/rules";
 import { Camera, Plus, SpinnerGap, X } from "@phosphor-icons/react";
 import { useTranslations } from "next-intl";
 import { useEffect, useRef, useState } from "react";
-import { toast } from "sonner";
+import { alertError } from "@/lib/alert";
 import { api } from "@/lib/api";
 import { useErrorText } from "@/lib/errorText";
 import { cn } from "@/lib/utils";
@@ -50,7 +50,7 @@ export function PhotoPicker({
         const photo = await api<PickedPhoto>("/api/photos", { method: "POST", body });
         onChange([...latest.current, photo].slice(0, max));
       } catch (err) {
-        toast.error(errorText(err));
+        alertError(errorText(err));
       } finally {
         setUploading((n) => n - 1);
       }

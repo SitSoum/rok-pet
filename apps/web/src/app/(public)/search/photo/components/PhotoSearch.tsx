@@ -5,7 +5,7 @@ import { Camera, Check, SpinnerGap, UploadSimple } from "@phosphor-icons/react";
 import Link from "next/link";
 import { useTranslations } from "next-intl";
 import { useRef, useState } from "react";
-import { toast } from "sonner";
+import { alertError } from "@/lib/alert";
 import { SaveAlertForm } from "@/components/alerts/SaveAlertForm";
 import { EmptyState } from "@/components/feedback/EmptyState";
 import { PetGrid } from "@/components/pets/PetCard";
@@ -41,7 +41,7 @@ export function PhotoSearch({ signedIn }: { signedIn: boolean }) {
       form.append("photo", file);
       setResult(await api<Result>("/api/search/photo", { method: "POST", body: form }));
     } catch (err) {
-      toast.error(errorText(err));
+      alertError(errorText(err));
       setPreview(null);
     } finally {
       setBusy(false);

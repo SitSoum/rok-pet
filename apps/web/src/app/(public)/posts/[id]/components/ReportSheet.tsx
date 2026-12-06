@@ -3,7 +3,7 @@
 import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
 import { useState } from "react";
-import { toast } from "sonner";
+import { alertError } from "@/lib/alert";
 import { TextAreaField } from "@/components/form/TextField";
 import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
@@ -32,7 +32,7 @@ export function ReportSheet({ postId, open, onOpenChange }: { postId: string; op
       await api(`/api/posts/${postId}/report`, { method: "POST", json: { reason, details } });
       router.push(`/posts/${postId}/reported`);
     } catch (err) {
-      toast.error(errorText(err));
+      alertError(errorText(err));
       setSending(false);
     }
   };

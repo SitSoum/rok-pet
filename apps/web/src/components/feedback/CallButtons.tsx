@@ -2,7 +2,7 @@
 
 import { Copy, Phone } from "@phosphor-icons/react";
 import { useTranslations } from "next-intl";
-import { toast } from "sonner";
+import { alertSuccess } from "@/lib/alert";
 import { Button } from "@/components/ui/button";
 
 // =========================
@@ -13,7 +13,7 @@ export function CallButtons({ phone, phoneText }: { phone: string; phoneText: st
   const t = useTranslations();
   const copy = async () => {
     await navigator.clipboard.writeText(phoneText);
-    toast.success(t("common.copied"));
+    alertSuccess(t("common.copied"));
   };
   return (
     <div className="space-y-2.5">

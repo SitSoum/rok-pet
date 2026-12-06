@@ -5,8 +5,9 @@ import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
 import { SpinnerGap } from "@phosphor-icons/react";
 import { useState } from "react";
-import { toast } from "sonner";
+import { alertError } from "@/lib/alert";
 import { BottomBar } from "@/components/feedback/BottomBar";
+import { Bone } from "@/components/feedback/Skeletons";
 import { StepProgress } from "@/components/form/StepProgress";
 import { Button } from "@/components/ui/button";
 import { ApiError, api } from "@/lib/api";
@@ -146,12 +147,13 @@ export function PostForm({ kind }: { kind: "lost" | "found" }) {
         setErrors(Object.fromEntries(Object.entries(err.fields).map(([k, v]) => [k, errorText(v)])));
         showProblems();
       }
-      toast.error(errorText(err));
+      alertError(errorText(err));
       setSending(false);
     }
   };
 
-  if (!hydrated) return null;
+  // the draft is read from this device first: grey shapes until then
+  if (!hydrated) return <FormSkeleton />;
   const title = kind === "lost" ? t("form.lostTitle") : t("form.foundTitle");
   const stepTitle = { 1: t("form.stepPhotos"), 2: kind === "lost" ? t("form.stepAbout") : t("form.stepAboutFound"), 3: t("form.stepWhere") } as const;
   // "Next" stays pale until this step is complete, then turns orange (it still works when pale,
@@ -202,4 +204,24 @@ export function PostForm({ kind }: { kind: "lost" | "found" }) {
 // zod's own "Invalid input" messages become the field's "required" text
 function requiredCode(field: string): string {
   return { petType: "type_required", photoKeys: "photo_required", placeText: "place_required", secretMark: "secret_required", guestEmail: "email_required" }[field] ?? "invalid";
+}
+
+function FormSkeleton() {
+  return (
+    <div aria-hidden>
+      <div className="flex h-14 items-center gap-3 bg-primary px-3">
+        <Bone className="size-6 rounded-full bg-white/30" />
+        <Bone className="h-5 w-40 bg-white/30" />
+      </div>
+      <div className="space-y-2 bg-card px-4 py-3">
+        <Bone className="h-1.5 w-full rounded-full" />
+        <Bone className="h-4 w-32" />
+      </div>
+      <div className="space-y-4 p-4">
+        <Bone className="size-28 rounded-xl" />
+        <Bone className="h-14 w-full rounded-lg" />
+        <Bone className="h-14 w-full rounded-lg" />
+      </div>
+    </div>
+  );
 }
