@@ -24,6 +24,9 @@ const SOURCE_DIR = path.join(os.homedir(), "rokpet-data", "demo-source");
 const MADE = path.join(SOURCE_DIR, "made-posts.json"); // ids of the posts this script added
 const PER_KIND = 12;
 const UA = "RokPetDemoSeed/1.0 (university class project; local test data)";
+// Checked by eye: these are in the categories but are not a real pet you could find on a street
+// (a stone cat on a fountain, two tiny kittens deep inside a concrete box)
+const SKIP = new Set(["File:Ganjali Khan Complex, Kerman - fountain.jpg", "File:Jakarta Indonesia Merdeka-Square-03.jpg"]);
 
 // =========================
 // CLEAR
@@ -60,15 +63,16 @@ async function commons(petType: "dog" | "cat"): Promise<Source[]> {
   const res = await fetch(api, { headers: { "User-Agent": UA } });
   if (!res.ok) throw new Error(`Commons answered ${res.status}`);
   type Info = { mime: string; thumburl: string; descriptionurl: string; extmetadata?: Record<string, { value: string }> };
-  const pages = Object.values((await res.json()).query.pages as Record<string, { title: string; imageinfo: Info[] }>);
+  const pages = Object.values((await res.json()).query.pages as Record<string, { pageid: number; title: string; imageinfo: Info[] }>);
   const plain = (html = "") => html.replace(/<[^>]+>/g, "").replace(/\s+/g, " ").trim();
 
   const picked: Source[] = [];
   for (const p of pages) {
     const info = p.imageinfo?.[0];
-    if (!info || info.mime !== "image/jpeg") continue;
+    if (!info || info.mime !== "image/jpeg" || SKIP.has(p.title)) continue;
     const meta = info.extmetadata ?? {};
-    const file = `${petType}-${String(picked.length + 1).padStart(2, "0")}.jpg`;
+    // named by the Commons page, so a skipped photo never shifts the others
+    const file = `${petType}-${p.pageid}.jpg`;
     const target = path.join(SOURCE_DIR, file);
     const have = await readFile(target).catch(() => null);
     if (!have) {
