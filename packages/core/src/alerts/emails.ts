@@ -7,8 +7,9 @@ export type Locale = 'en' | 'km';
 
 type Templates = {
   finishReport: { link: string };
-  matchFound: { petName: string; place: string; link: string; stopLink: string };
+  matchFound: { petName: string; place: string; link: string; postsLink: string };
   claimToFinder: { link: string };
+  claimExpired: { petName: string; link: string };
   claimAnswered: { yes: boolean; petName: string; link: string };
   savedSearchAlert: { count: number; link: string; stopLink: string };
 };
@@ -26,11 +27,15 @@ const text: { [L in Locale]: { [T in EmailTemplate]: (d: Templates[T]) => { subj
     }),
     matchFound: (d) => ({
       subject: `A found pet looks like ${d.petName}`,
-      body: `A new found report near ${d.place} looks like ${d.petName}.\n\nSee it and decide:\n${d.link}\n\nStay safe: never pay anyone before you see your pet.\n\nNot ${d.petName}? Stop these emails: ${d.stopLink}`,
+      body: `A new found report looks like ${d.petName}.\nWhere: ${d.place}\n\nSee it and decide:\n${d.link}\n\nStay safe: never pay anyone before you see your pet.\n\nPet back home? Close your post and these emails stop: ${d.postsLink}`,
     }),
     claimToFinder: (d) => ({
       subject: 'Someone says the pet you found is theirs',
       body: `They sent an answer only the owner would know. Your phone number stays hidden until you say yes.\n\nCheck their answer:\n${d.link}\n\nThis link works for 3 days. You got this because you reported a found pet on Rok Pet.`,
+    }),
+    claimExpired: (d) => ({
+      subject: 'The finder did not answer in time',
+      body: `The finder did not answer your claim for ${d.petName} in 3 days. Their report is still open, and you can send your claim again:\n${d.link}\n\nNever pay anyone before you see your pet.`,
     }),
     claimAnswered: (d) => ({
       subject: d.yes ? `The finder said yes: it is ${d.petName}` : 'The finder said it is not a match',
@@ -50,7 +55,11 @@ const text: { [L in Locale]: { [T in EmailTemplate]: (d: Templates[T]) => { subj
     }),
     matchFound: (d) => ({
       subject: `មានសត្វដែលគេរកឃើញ មើលទៅដូច ${d.petName}`,
-      body: `របាយការណ៍ថ្មីមួយនៅជិត ${d.place} មើលទៅដូច ${d.petName}។\n\nមើល ហើយសម្រេចចិត្ត៖\n${d.link}\n\nសុវត្ថិភាព៖ កុំបង់ប្រាក់ឱ្យនរណាម្នាក់ មុនពេលអ្នកឃើញសត្វរបស់អ្នក។\n\nមិនមែន ${d.petName}? បញ្ឈប់អ៊ីមែលទាំងនេះ៖ ${d.stopLink}`,
+      body: `របាយការណ៍ថ្មីមួយមើលទៅដូច ${d.petName}។\nទីកន្លែង៖ ${d.place}\n\nមើល ហើយសម្រេចចិត្ត៖\n${d.link}\n\nសុវត្ថិភាព៖ កុំបង់ប្រាក់ឱ្យនរណាម្នាក់ មុនពេលអ្នកឃើញសត្វរបស់អ្នក។\n\nសត្វរបស់អ្នកត្រឡប់មកផ្ទះវិញហើយ? បិទការបង្ហោះរបស់អ្នក ហើយអ៊ីមែលទាំងនេះនឹងឈប់៖ ${d.postsLink}`,
+    }),
+    claimExpired: (d) => ({
+      subject: 'អ្នករកឃើញមិនបានឆ្លើយទាន់ពេលទេ',
+      body: `អ្នករកឃើញមិនបានឆ្លើយការទាមទាររបស់អ្នកសម្រាប់ ${d.petName} ក្នុងរយៈពេល 3 ថ្ងៃ។ របាយការណ៍របស់គេនៅតែបើក ហើយអ្នកអាចផ្ញើការទាមទារម្តងទៀតបាន៖\n${d.link}\n\nកុំបង់ប្រាក់ឱ្យនរណាម្នាក់ មុនពេលអ្នកឃើញសត្វរបស់អ្នក។`,
     }),
     claimToFinder: (d) => ({
       subject: 'មាននរណាម្នាក់និយាយថា សត្វដែលអ្នករកឃើញជារបស់គេ',
@@ -80,4 +89,18 @@ export function renderEmail<T extends EmailTemplate>(job: EmailJob<T>): { subjec
 // =========================
 export async function queueEmail<T extends EmailTemplate>(job: EmailJob<T>): Promise<void> {
   await enqueue(JOBS.sendEmail, job);
+}
+
+// =========================
+// SEND (the worker's send-email job)
+// =========================
+export async function deliverEmail(job: EmailJob): Promise<void> {
+  const { sendEmail } = await import('@rokpet/clients/email');
+  const { subject, text: body } = renderEmail(job);
+  await sendEmail({ to: job.to, subject, text: body });
+}
+
+// A pet with no name is "your pet" in the email's language
+export function petNameFor(name: string | null, locale: Locale): string {
+  return name ?? (locale === 'km' ? 'សត្វរបស់អ្នក' : 'your pet');
 }

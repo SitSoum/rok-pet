@@ -6,3 +6,11 @@ export const CLAIM_ANSWER_DAYS = 3;
 export const UNFINISHED_REPORT_HIDE_HOURS = 48;
 export const STILL_LOOKING_REMINDER_DAYS = 30;
 export const SAVED_SEARCH_ACTIVE_DAYS = 30;
+
+// Matching: found reports and lost posts of the same pet type, near each other in place and time
+export const MATCH_RADIUS_KM = 15;
+export const MATCH_MIN_SCORE = 0.55; // cosine similarity of the closest photo pair, 0 to 1
+export const MATCH_VERY_SIMILAR = 0.8; // shown as "Very similar"; the raw score never leaves the server
+export const MATCH_MAX_PER_POST = 10;
+export const MATCH_FOUND_BEFORE_LOST_DAYS = 2; // a found report a little before the "lost" time still counts
+export const MATCH_FOUND_AFTER_LOST_DAYS = 90;

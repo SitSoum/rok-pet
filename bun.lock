@@ -47,6 +47,7 @@
     "apps/worker": {
       "name": "worker",
       "dependencies": {
+        "@rokpet/clients": "workspace:*",
         "@rokpet/core": "workspace:*",
         "@rokpet/db": "workspace:*",
         "pg-boss": "^10",

@@ -6,6 +6,32 @@ export async function setUserLocale(userId: string, locale: 'en' | 'km'): Promis
   await db.update(schema.user).set({ locale }).where(eq(schema.user.id, userId));
 }
 
+// Who to email or call: only services use this, pages never get the raw row
+export type Contact = { id: string; name: string; email: string; locale: 'en' | 'km'; phone: string | null };
+
+export async function findContact(userId: string): Promise<Contact | null> {
+  const [row] = await db
+    .select({
+      id: schema.user.id,
+      name: schema.user.name,
+      email: schema.user.email,
+      locale: schema.user.locale,
+      phone: schema.user.phoneNumber,
+      verified: schema.user.phoneNumberVerified,
+    })
+    .from(schema.user)
+    .where(eq(schema.user.id, userId))
+    .limit(1);
+  if (!row) return null;
+  return {
+    id: row.id,
+    name: row.name,
+    email: row.email,
+    locale: row.locale === 'km' ? 'km' : 'en',
+    phone: row.verified ? row.phone : null,
+  };
+}
+
 // =========================
 // DEVELOPMENT SEED ONLY
 // =========================

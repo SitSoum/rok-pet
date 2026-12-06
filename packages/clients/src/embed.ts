@@ -11,7 +11,7 @@ export async function embedImage(bytes: Uint8Array): Promise<{ vector: number[];
     const res = await fetch(`${url.replace(/\/$/, '')}/v1/embed`, {
       method: 'POST',
       headers: { 'content-type': 'application/octet-stream' },
-      body: bytes,
+      body: new Uint8Array(bytes), // a plain copy: fetch wants an ArrayBuffer-backed view
       signal: AbortSignal.timeout(30_000),
     });
     if (!res.ok) throw new Error(`similarity service answered ${res.status}`);

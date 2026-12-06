@@ -13,6 +13,8 @@ export default getRequestConfig(async () => {
   return {
     locale,
     timeZone: "Asia/Phnom_Penh",
+    // one "now" per request, so "2 hours ago" reads the same on the server and in the browser
+    now: new Date(),
     messages: (await import(`../../messages/${locale}.json`)).default,
   };
 });

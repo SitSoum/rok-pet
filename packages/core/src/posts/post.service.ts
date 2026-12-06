@@ -1,4 +1,5 @@
 import { queueEmail } from '../alerts/emails';
+import { waitingClaimsOnFound, yesClaimsOnLost } from '../claims/claim.repo';
 import { AppError, forbidden, notFound } from '../shared/errors';
 import { enqueue, JOBS } from '../shared/queue';
 import { appUrl, isStaff, type Viewer } from '../shared/viewer';
@@ -132,9 +133,21 @@ export async function getPostDetail(id: string, viewer: Viewer | null): Promise<
   };
 }
 
+// With what waits on each: owner claims on a found report, a finder's "yes" on a lost post
 export async function getMyPosts(viewer: Viewer) {
   const rows = await listByOwner(viewer.id);
-  return rows.map((r) => ({ ...toCard(r), hidden: !!r.hiddenAt }));
+  const waiting = await waitingClaimsOnFound(rows.filter((r) => r.kind === 'found').map((r) => r.id));
+  const yes = await yesClaimsOnLost(rows.filter((r) => r.kind === 'lost').map((r) => r.id));
+  return rows.map((r) => {
+    const mine = waiting.filter((c) => c.foundPostId === r.id);
+    return {
+      ...toCard(r),
+      hidden: !!r.hiddenAt,
+      claimsWaiting: mine.length,
+      waitingClaimId: mine[0]?.id ?? null,
+      yesClaimId: yes.find((c) => c.lostPostId === r.id)?.id ?? null,
+    };
+  });
 }
 
 // =========================

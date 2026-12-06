@@ -32,7 +32,7 @@ export const COLOUR_HEX: Record<Colour, string> = {
 // FIELDS
 // =========================
 // Free text never carries a phone number (FR-16): numbers are shared only after a claim is accepted.
-const text = (max: number) =>
+export const text = (max: number) =>
   z
     .string()
     .trim()

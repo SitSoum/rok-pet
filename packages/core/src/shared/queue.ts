@@ -20,11 +20,13 @@ export type JobName = (typeof JOBS)[keyof typeof JOBS];
 let boss: Promise<PgBoss> | null = null;
 const created = new Set<string>();
 
-export function getBoss(): Promise<PgBoss> {
+// The website only sends (no upkeep, no timers). The worker passes { worker: true } first,
+// which turns on pg-boss upkeep and the schedule.
+export function getBoss(opts: { worker?: boolean } = {}): Promise<PgBoss> {
   if (!boss) {
     const url = process.env.DATABASE_URL;
     if (!url) throw new Error('DATABASE_URL is not set');
-    const instance = new PgBoss({ connectionString: url, supervise: false, schedule: false });
+    const instance = new PgBoss({ connectionString: url, supervise: !!opts.worker, schedule: !!opts.worker });
     instance.on('error', (err) => console.error('[queue]', err));
     boss = instance.start().then(() => instance);
   }

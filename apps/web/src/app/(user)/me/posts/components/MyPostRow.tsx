@@ -14,7 +14,7 @@ import { Sheet, SheetContent, SheetHeader, SheetTitle } from "@/components/ui/sh
 import { api } from "@/lib/api";
 import { useErrorText } from "@/lib/errorText";
 
-type Row = PostCard & { hidden: boolean; claimsWaiting?: number; finderSaidYes?: boolean };
+type Row = PostCard & { hidden: boolean; claimsWaiting?: number; waitingClaimId?: string | null; yesClaimId?: string | null };
 
 // =========================
 // MY POST ROW
@@ -59,8 +59,16 @@ export function MyPostRow({ post }: { post: Row }) {
             {t("myPosts.unfinished")}
           </Link>
         )}
-        {!!post.claimsWaiting && <p className="text-xs font-semibold text-lost">{t("myPosts.claimsWaiting", { count: post.claimsWaiting })}</p>}
-        {post.finderSaidYes && <p className="text-xs font-semibold text-found">{t("myPosts.finderSaidYes")}</p>}
+        {!!post.claimsWaiting && post.waitingClaimId && (
+          <Link href={`/claims/${post.waitingClaimId}/answer`} className="block text-xs font-semibold text-lost">
+            {t("myPosts.claimsWaiting", { count: post.claimsWaiting })}
+          </Link>
+        )}
+        {post.yesClaimId && (
+          <Link href={`/claims/${post.yesClaimId}`} className="block text-xs font-semibold text-found">
+            {t("myPosts.finderSaidYes")}
+          </Link>
+        )}
         <p className="text-xs text-muted-foreground">{t("myPosts.posted", { date: format.dateTime(new Date(post.createdAt), { day: "numeric", month: "short" }) })}</p>
       </div>
 

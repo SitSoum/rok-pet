@@ -11,14 +11,15 @@ export function Note({ children, className }: { children: React.ReactNode; class
 }
 
 // "Never pay a reward before you see your pet." Shown wherever money could come up.
-export function SafetyNote({ className, withMeet = false }: { className?: string; withMeet?: boolean }) {
+// A finder (forFinder) only gets "meet in a public place": they are not the one paying.
+export function SafetyNote({ className, withMeet = false, forFinder = false }: { className?: string; withMeet?: boolean; forFinder?: boolean }) {
   const t = useTranslations("safety");
   return (
     <p className={cn("flex items-start gap-2 text-sm text-secondary-foreground", className)}>
       <ShieldCheck className="mt-0.5 size-4 shrink-0" />
       <span>
-        {withMeet && `${t("meetPublic")} `}
-        {t("neverPay")}
+        {(withMeet || forFinder) && t("meetPublic")}
+        {!forFinder && `${withMeet ? " " : ""}${t("neverPay")}`}
       </span>
     </p>
   );

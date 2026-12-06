@@ -105,6 +105,12 @@ export async function listByOwner(ownerId: string) {
     .orderBy(desc(posts.createdAt));
 }
 
+// Cards for a set of ids (alerts, claims), in no set order
+export async function listCardsByIds(ids: string[]) {
+  if (ids.length === 0) return [];
+  return db.select(cardColumns).from(posts).where(inArray(posts.id, ids));
+}
+
 // =========================
 // ONE POST
 // =========================

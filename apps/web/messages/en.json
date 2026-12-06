@@ -54,6 +54,8 @@
     "post_closed": "This post is closed.",
     "phone_not_linked": "Open the Rok Pet bot on Telegram and share your number first.",
     "bad_phone": "That isn't a Cambodian phone number.",
+    "answer_required": "Write your answer (3 letters or more).",
+    "claim_not_finder": "Only the person who reported this pet can answer.",
     "banned": "This account can't post right now."
   },
   "pet": {
@@ -350,7 +352,8 @@
     "noPostsTitle": "Nothing to match yet",
     "noPostsText": "Post a lost pet and we compare it with every found report.",
     "claimSent": "Claim sent",
-    "markedNotMine": "Marked as not yours"
+    "markedNotMine": "Marked as not yours",
+    "seeClaim": "See claim"
   },
   "claim": {
     "title": "Is this {name}?",
@@ -382,7 +385,11 @@
     "call": "Call {phone}",
     "copyNumber": "Copy the number",
     "meetSafe": "Stay safe. Meet in a public place. Never pay a reward before you see your pet.",
-    "closeHome": "{name} is home? Close your post"
+    "closeHome": "{name} is home? Close your post",
+    "whichPost": "Which of your posts is it?",
+    "postLost": "Post my lost pet",
+    "seeClaim": "See your claim",
+    "theirReport": "Their found report"
   },
   "answer": {
     "title": "Is this their pet?",
@@ -399,7 +406,9 @@
     "saidNoText": "We told them it is not a match. Your number stays hidden.",
     "expired": "This claim ran out of time. The owner can send it again.",
     "closeReport": "Pet went home? Close your report",
-    "notYours": "Only the person who reported this pet can answer."
+    "notYours": "Only the person who reported this pet can answer.",
+    "checkPhoneFirst": "To say yes, check your phone first. The owner gets your number.",
+    "notYoursTitle": "Not your report"
   },
   "report": {
     "title": "Report this post",

@@ -1,17 +1,39 @@
-import PgBoss from 'pg-boss';
+import { ensureQueue, getBoss, JOBS, type JobName } from '@rokpet/core/shared/queue';
+import { embedPhotos } from './jobs/embedPhotos';
+import { expireClaims } from './jobs/expireClaims';
+import { findMatches } from './jobs/findMatches';
+import { sendEmail } from './jobs/sendEmail';
 
 // =========================
 // SETUP
 // =========================
-// Background jobs live in src/jobs, one file each (embedPhotos, findMatches, sendEmail,
-// expireClaims, hideUnfinished). Each job is thin and calls a service in @rokpet/core.
-const url = process.env.DATABASE_URL;
-if (!url) throw new Error('DATABASE_URL is not set');
+// Background jobs, one file each in src/jobs. Each job is thin and calls a service in @rokpet/core.
+// A job that throws is retried (retryLimit 3 with backoff, set where it is queued).
+const boss = await getBoss({ worker: true });
 
-const boss = new PgBoss(url);
-boss.on('error', (err) => console.error('[worker]', err));
-await boss.start();
-console.log('[worker] ready, no jobs registered yet');
+async function run<T>(name: JobName, handler: (data: T) => Promise<void>) {
+  await ensureQueue(name);
+  await boss.work<T>(name, async (jobs) => {
+    for (const job of jobs) {
+      try {
+        await handler(job.data);
+      } catch (err) {
+        console.error(`[${name}] ${job.id}`, err);
+        throw err;
+      }
+    }
+  });
+}
+
+// =========================
+// JOBS
+// =========================
+await run(JOBS.embedPhotos, embedPhotos);
+await run(JOBS.findMatches, findMatches);
+await run(JOBS.sendEmail, sendEmail);
+await run(JOBS.expireClaims, expireClaims);
+await boss.schedule(JOBS.expireClaims, '*/15 * * * *');
+console.log('[worker] ready');
 
 // =========================
 // SHUTDOWN
