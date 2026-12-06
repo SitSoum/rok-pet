@@ -2,10 +2,20 @@
   "name": "@rokpet/core",
   "private": true,
   "type": "module",
-  "exports": { "./*": "./src/*.ts" },
+  "exports": {
+    "./*": "./src/*.ts"
+  },
   "scripts": {
     "typecheck": "tsc -p .",
     "test": "vitest run"
   },
-  "devDependencies": { "typescript": "^5", "vitest": "^3" }
+  "devDependencies": {
+    "typescript": "^5",
+    "vitest": "^3",
+    "@types/bun": "latest"
+  },
+  "dependencies": {
+    "@rokpet/db": "workspace:*",
+    "drizzle-orm": "^0.44"
+  }
 }

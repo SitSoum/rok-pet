@@ -18,7 +18,8 @@ compose.yaml      local Postgres with PostGIS + pgvector
 
 ```
 bun install
-cp .env.example .env
+cp .env.example .env              # fill in the secrets
+cp .env apps/web/.env.local
 bun run db:up        # Postgres on 127.0.0.1:5433
 bun run db:migrate
 bun run dev          # website on http://localhost:3000

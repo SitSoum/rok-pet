@@ -10,14 +10,16 @@
     "typecheck": "next typegen && tsc --noEmit"
   },
   "dependencies": {
-    "next": "16.5.0",
-    "react": "19.3.1",
-    "react-dom": "19.3.1",
+    "@rokpet/clients": "workspace:*",
     "@rokpet/core": "workspace:*",
     "@rokpet/db": "workspace:*",
     "@tanstack/react-query": "^5",
-    "zustand": "^5",
-    "zod": "^4"
+    "better-auth": "^1.7.29",
+    "next": "16.5.0",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
+    "zod": "^4",
+    "zustand": "^5"
   },
   "devDependencies": {
     "@tailwindcss/turbopack": "4.3.3",

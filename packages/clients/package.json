@@ -2,7 +2,14 @@
   "name": "@rokpet/clients",
   "private": true,
   "type": "module",
-  "exports": { "./*": "./src/*.ts" },
-  "scripts": { "typecheck": "tsc -p ." },
-  "devDependencies": { "typescript": "^5" }
+  "exports": {
+    "./*": "./src/*.ts"
+  },
+  "scripts": {
+    "typecheck": "tsc -p ."
+  },
+  "devDependencies": {
+    "typescript": "^5",
+    "@types/bun": "latest"
+  }
 }

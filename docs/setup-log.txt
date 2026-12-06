@@ -127,6 +127,65 @@ Commands (in rok-pet):
 
 
 -----------------------------------------------------------------
+6 Dec 2026  6. Sign-in with Better Auth (replaces the planned Auth.js)
+-----------------------------------------------------------------
+Why: on npm, next-auth v5 (the App Router version) is still beta (5.0.0-beta.32, July 2026);
+Better Auth is stable (1.7.29). Its admin plugin gives roles and bans, and its phone-number
+plugin lets us send the code through Telegram.
+
+Commands (in rok-pet/apps/web):
+  bun add better-auth                          installed better-auth 1.7.29
+  bunx @better-auth/cli@latest secret          made BETTER_AUTH_SECRET (put in .env files, not committed)
+  bunx @better-auth/cli@latest generate --config src/lib/auth.ts     --output ../../packages/db/src/auth-schema.ts --yes
+    Generated: packages/db/src/auth-schema.ts with tables user, session, account, verification
+               (user has role, banned, ban_reason, ban_expires, phone_number, phone_number_verified)
+
+Changes to generated files:
+  packages/db/src/auth-schema.ts
+    CHANGED   every timestamp(...) to timestamp(..., { withTimezone: true }), so times are UTC like the rest
+
+Changes to our files:
+  packages/db/src/schema.ts
+    REMOVED   our hand-written users, accounts, sessions, verification_tokens, phone_checks and the
+              user_role enum (Better Auth owns these now)
+    ADDED     export * from './auth-schema'; foreign keys now point to user.id
+    ADDED     table telegram_links (phone_number, chat_id, linked_at)
+  packages/db/migrations/
+    REMOVED   0000_yummy_tombstone.sql and meta/ (never used outside this laptop)
+    Command:  bun run db:generate  ->  0000_amazing_stephen_strange.sql
+    CHANGED   added CREATE EXTENSION postgis / vector at the top, same as before
+  .env.example
+    ADDED     BETTER_AUTH_SECRET, BETTER_AUTH_URL, GOOGLE_CLIENT_ID, GOOGLE_CLIENT_SECRET, TELEGRAM_BOT_TOKEN
+  apps/web/.env.local
+    NEW       copy of .env for the website (Next reads env files from its own folder), not committed
+  packages/core/package.json, packages/clients/package.json and tsconfig.json
+    ADDED     @rokpet/db and drizzle-orm to core; Bun types to core and clients
+
+New files:
+  apps/web/src/lib/auth.ts                   Better Auth server: Google, admin plugin, phone-number plugin
+  apps/web/src/lib/auth-client.ts            browser client
+  apps/web/src/lib/session.ts                getSession, requireUser, requireStaff
+  apps/web/src/app/api/auth/[...all]/route.ts
+  apps/web/src/app/(auth)/sign-in/           page.tsx + SignInBrand, GoogleButton, BrowseLink
+  packages/core/src/accounts/phone.ts        normalize, format, mask, find numbers in text (+ tests)
+  packages/core/src/accounts/telegramLink.repo.ts
+  packages/clients/src/telegram.ts           sendTelegramMessage
+
+Local database reset to use the new migration:
+  docker compose down -v
+  docker compose up -d --wait db
+  bun run db:migrate
+
+Checks that passed:
+  bun run typecheck (all packages), 10 tests in packages/core, website build
+  Better Auth called directly: /ok 200, Google sign-in returns a Google redirect, a test session reads
+  back with role "user", a bad phone number gets 400, a number with no Telegram link gets
+  "Open the Rok Pet bot on Telegram and share your number first.", user.created_at is timestamptz
+
+Still needed from the owner: GOOGLE_CLIENT_ID / GOOGLE_CLIENT_SECRET and TELEGRAM_BOT_TOKEN in .env
+
+
+-----------------------------------------------------------------
 NEXT ENTRIES: copy this shape
 -----------------------------------------------------------------
 Date  number. What

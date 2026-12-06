@@ -10,7 +10,6 @@ import {
   jsonb,
   pgEnum,
   pgTable,
-  primaryKey,
   real,
   smallint,
   text,
@@ -19,13 +18,15 @@ import {
   uuid,
   vector,
 } from 'drizzle-orm/pg-core';
+import { user } from './auth-schema';
+
+export * from './auth-schema';
 
 const createdAt = () => timestamp('created_at', { withTimezone: true }).notNull().defaultNow();
 const tsz = (name: string) => timestamp(name, { withTimezone: true });
 const point = (name: string) => geometry(name, { type: 'point', mode: 'xy', srid: 4326 });
 
 // ---------------- ENUMS ----------------
-export const userRole = pgEnum('user_role', ['user', 'staff', 'admin']);
 export const postKind = pgEnum('post_kind', ['lost', 'found']);
 export const postStatus = pgEnum('post_status', ['live', 'matched', 'home', 'closed']);
 export const petType = pgEnum('pet_type', ['dog', 'cat']);
@@ -37,66 +38,15 @@ export const reportReason = pgEnum('report_reason', ['asks_for_money', 'fake_pho
 export const reportStatus = pgEnum('report_status', ['open', 'dismissed', 'acted']);
 export const landmarkKind = pgEnum('landmark_kind', ['market', 'school', 'pagoda', 'hospital', 'park', 'other']);
 
-// ---------------- ACCOUNTS (AUTH.JS TABLES + OUR OWN COLUMNS) ----------------
-export const users = pgTable('users', {
-  id: text('id').primaryKey().$defaultFn(() => crypto.randomUUID()),
-  name: text('name'),
-  email: text('email').unique(),
-  emailVerified: tsz('email_verified'),
-  image: text('image'),
-  role: userRole('role').notNull().default('user'),
-  phone: text('phone'),
-  phoneVerifiedAt: tsz('phone_verified_at'),
-  bannedAt: tsz('banned_at'),
-  createdAt: createdAt(),
-});
+// ---------------- ACCOUNTS ----------------
+// user, session, account and verification come from Better Auth (auth-schema.ts,
+// made by: bunx @better-auth/cli generate). Roles, bans and phone number live on user.
 
-export const accounts = pgTable(
-  'accounts',
-  {
-    userId: text('user_id').notNull().references(() => users.id, { onDelete: 'cascade' }),
-    type: text('type').notNull(),
-    provider: text('provider').notNull(),
-    providerAccountId: text('provider_account_id').notNull(),
-    refresh_token: text('refresh_token'),
-    access_token: text('access_token'),
-    expires_at: integer('expires_at'),
-    token_type: text('token_type'),
-    scope: text('scope'),
-    id_token: text('id_token'),
-    session_state: text('session_state'),
-  },
-  (t) => [primaryKey({ columns: [t.provider, t.providerAccountId] })],
-);
-
-// Database sessions: deleting a row signs the user out at once (used for bans).
-export const sessions = pgTable('sessions', {
-  sessionToken: text('session_token').primaryKey(),
-  userId: text('user_id').notNull().references(() => users.id, { onDelete: 'cascade' }),
-  expires: tsz('expires').notNull(),
-});
-
-export const verificationTokens = pgTable(
-  'verification_tokens',
-  {
-    identifier: text('identifier').notNull(),
-    token: text('token').notNull(),
-    expires: tsz('expires').notNull(),
-  },
-  (t) => [primaryKey({ columns: [t.identifier, t.token] })],
-);
-
-// Telegram phone check: one row per code sent. Codes are stored hashed.
-export const phoneChecks = pgTable('phone_checks', {
-  id: uuid('id').primaryKey().defaultRandom(),
-  userId: text('user_id').notNull().references(() => users.id, { onDelete: 'cascade' }),
-  phone: text('phone').notNull(),
-  codeHash: text('code_hash').notNull(),
-  wrongTries: smallint('wrong_tries').notNull().default(0),
-  expiresAt: tsz('expires_at').notNull(),
-  lockedUntil: tsz('locked_until'),
-  verifiedAt: tsz('verified_at'),
-  createdAt: createdAt(),
+// Telegram phone check: the bot saves a chat when a person shares their own contact
+export const telegramLinks = pgTable('telegram_links', {
+  phoneNumber: text('phone_number').primaryKey(),
+  chatId: text('chat_id').notNull(),
+  linkedAt: tsz('linked_at').notNull().defaultNow(),
 });
 
 // ---------------- PLACES ----------------
@@ -122,7 +72,7 @@ export const posts = pgTable(
     kind: postKind('kind').notNull(),
     status: postStatus('status').notNull().default('live'),
     // Null while a finder has not signed in yet (found reports go up first).
-    ownerId: text('owner_id').references(() => users.id, { onDelete: 'set null' }),
+    ownerId: text('owner_id').references(() => user.id, { onDelete: 'set null' }),
     guestEmail: text('guest_email'),
     petType: petType('pet_type').notNull(),
     sex: petSex('sex').notNull().default('unknown'),
@@ -202,7 +152,7 @@ export const claims = pgTable(
   {
     id: uuid('id').primaryKey().defaultRandom(),
     matchId: uuid('match_id').notNull().references(() => matches.id, { onDelete: 'cascade' }),
-    ownerId: text('owner_id').notNull().references(() => users.id, { onDelete: 'cascade' }),
+    ownerId: text('owner_id').notNull().references(() => user.id, { onDelete: 'cascade' }),
     answerText: text('answer_text').notNull(),
     answerPhotoKey: text('answer_photo_key'),
     status: claimStatus('status').notNull().default('waiting'),
@@ -217,7 +167,7 @@ export const claims = pgTable(
 export const savedSearches = pgTable('saved_searches', {
   id: uuid('id').primaryKey().defaultRandom(),
   // Null for a visitor who saved with only an email.
-  userId: text('user_id').references(() => users.id, { onDelete: 'cascade' }),
+  userId: text('user_id').references(() => user.id, { onDelete: 'cascade' }),
   email: text('email').notNull(),
   filters: jsonb('filters').notNull().default(sql`'{}'::jsonb`),
   embedding: vector('embedding', { dimensions: 1024 }),
@@ -237,7 +187,7 @@ export const abuseReports = pgTable(
   {
     id: uuid('id').primaryKey().defaultRandom(),
     postId: uuid('post_id').notNull().references(() => posts.id, { onDelete: 'cascade' }),
-    reporterId: text('reporter_id').references(() => users.id, { onDelete: 'set null' }),
+    reporterId: text('reporter_id').references(() => user.id, { onDelete: 'set null' }),
     reason: reportReason('reason').notNull(),
     details: text('details'),
     status: reportStatus('status').notNull().default('open'),
@@ -249,7 +199,7 @@ export const abuseReports = pgTable(
 // Every staff hide, ban, restore and phone "Show" lands here, in the same transaction.
 export const adminActions = pgTable('admin_actions', {
   id: uuid('id').primaryKey().defaultRandom(),
-  staffId: text('staff_id').notNull().references(() => users.id),
+  staffId: text('staff_id').notNull().references(() => user.id),
   action: text('action').notNull(),
   targetType: text('target_type').notNull(),
   targetId: text('target_id').notNull(),
