@@ -23,7 +23,14 @@ import { user } from './auth-schema';
 export * from './auth-schema';
 
 const createdAt = () => timestamp('created_at', { withTimezone: true }).notNull().defaultNow();
+const updatedAt = () =>
+  timestamp('updated_at', { withTimezone: true })
+    .notNull()
+    .defaultNow()
+    .$onUpdate(() => new Date());
 const tsz = (name: string) => timestamp(name, { withTimezone: true });
+// language for emails: 'en' or 'km' (checked by zod before it gets here)
+const locale = () => text('locale').notNull().default('en');
 const point = (name: string) => geometry(name, { type: 'point', mode: 'xy', srid: 4326 });
 
 // ---------------- ENUMS ----------------
@@ -60,6 +67,7 @@ export const landmarks = pgTable(
     point: point('point').notNull(),
     osmId: text('osm_id'),
     createdAt: createdAt(),
+    updatedAt: updatedAt(),
   },
   (t) => [index('landmarks_point_idx').using('gist', t.point)],
 );
@@ -74,6 +82,10 @@ export const posts = pgTable(
     // Null while a finder has not signed in yet (found reports go up first).
     ownerId: text('owner_id').references(() => user.id, { onDelete: 'set null' }),
     guestEmail: text('guest_email'),
+    // Secret in the "finish your report" email link. Cleared once the finder signs in.
+    finishToken: text('finish_token'),
+    // Language of a guest's emails (signed-in people use user.locale).
+    guestLocale: text('guest_locale').notNull().default('en'),
     petType: petType('pet_type').notNull(),
     sex: petSex('sex').notNull().default('unknown'),
     name: text('name'),
@@ -96,12 +108,14 @@ export const posts = pgTable(
     hiddenReason: text('hidden_reason'),
     closedAt: tsz('closed_at'),
     createdAt: createdAt(),
-    updatedAt: tsz('updated_at').notNull().defaultNow(),
+    updatedAt: updatedAt(),
   },
   (t) => [
     index('posts_point_idx').using('gist', t.point),
     index('posts_open_idx').on(t.kind, t.status, t.petType, t.seenAt),
     index('posts_owner_idx').on(t.ownerId),
+    index('posts_colours_idx').using('gin', t.colours),
+    uniqueIndex('posts_finish_token_uq').on(t.finishToken),
   ],
 );
 
@@ -160,7 +174,11 @@ export const claims = pgTable(
     answeredAt: tsz('answered_at'),
     createdAt: createdAt(),
   },
-  (t) => [index('claims_waiting_idx').on(t.status, t.expiresAt)],
+  (t) => [
+    index('claims_waiting_idx').on(t.status, t.expiresAt),
+    // only one claim per match can wait for the finder's answer
+    uniqueIndex('claims_one_waiting_uq').on(t.matchId).where(sql`status = 'waiting'`),
+  ],
 );
 
 // ---------------- ALERTS ----------------
@@ -169,6 +187,7 @@ export const savedSearches = pgTable('saved_searches', {
   // Null for a visitor who saved with only an email.
   userId: text('user_id').references(() => user.id, { onDelete: 'cascade' }),
   email: text('email').notNull(),
+  locale: locale(),
   filters: jsonb('filters').notNull().default(sql`'{}'::jsonb`),
   embedding: vector('embedding', { dimensions: 1024 }),
   point: point('point'),
@@ -193,7 +212,11 @@ export const abuseReports = pgTable(
     status: reportStatus('status').notNull().default('open'),
     createdAt: createdAt(),
   },
-  (t) => [index('abuse_reports_open_idx').on(t.status, t.reason, t.createdAt)],
+  (t) => [
+    index('abuse_reports_open_idx').on(t.status, t.reason, t.createdAt),
+    // a signed-in person reports a post once (guests have no id, so this skips them)
+    uniqueIndex('abuse_reports_once_uq').on(t.postId, t.reporterId),
+  ],
 );
 
 // Every staff hide, ban, restore and phone "Show" lands here, in the same transaction.

@@ -18,6 +18,7 @@ export const user = pgTable("user", {
   banExpires: timestamp("ban_expires", { withTimezone: true }),
   phoneNumber: text("phone_number").unique(),
   phoneNumberVerified: boolean("phone_number_verified"),
+  locale: text("locale").default("en").notNull(),
 });
 
 export const session = pgTable(

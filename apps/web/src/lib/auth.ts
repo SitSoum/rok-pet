@@ -16,6 +16,13 @@ import { admin, phoneNumber } from "better-auth/plugins";
 export const auth = betterAuth({
   database: drizzleAdapter(db, { provider: "pg", schema }),
 
+  // language for emails: "en" or "km", picked on the site
+  user: {
+    additionalFields: {
+      locale: { type: "string", defaultValue: "en", input: true },
+    },
+  },
+
   socialProviders: {
     google: {
       clientId: process.env.GOOGLE_CLIENT_ID ?? "",

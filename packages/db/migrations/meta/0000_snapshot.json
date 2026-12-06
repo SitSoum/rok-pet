@@ -1,5 +1,5 @@
 {
-  "id": "7d8bff98-e5bb-40ce-8e0a-d0b95e271b69",
+  "id": "bbd26e7e-bc81-4cb2-8370-79ca59660f78",
   "prevId": "00000000-0000-0000-0000-000000000000",
   "version": "7",
   "dialect": "postgresql",
@@ -80,6 +80,27 @@
             }
           ],
           "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        },
+        "abuse_reports_once_uq": {
+          "name": "abuse_reports_once_uq",
+          "columns": [
+            {
+              "expression": "post_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            },
+            {
+              "expression": "reporter_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": true,
           "concurrently": false,
           "method": "btree",
           "with": {}
@@ -274,6 +295,22 @@
           "concurrently": false,
           "method": "btree",
           "with": {}
+        },
+        "claims_one_waiting_uq": {
+          "name": "claims_one_waiting_uq",
+          "columns": [
+            {
+              "expression": "match_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": true,
+          "where": "status = 'waiting'",
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
         }
       },
       "foreignKeys": {
@@ -355,6 +392,13 @@
         },
         "created_at": {
           "name": "created_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        },
+        "updated_at": {
+          "name": "updated_at",
           "type": "timestamp with time zone",
           "primaryKey": false,
           "notNull": true,
@@ -694,6 +738,19 @@
           "primaryKey": false,
           "notNull": false
         },
+        "finish_token": {
+          "name": "finish_token",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "guest_locale": {
+          "name": "guest_locale",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "'en'"
+        },
         "pet_type": {
           "name": "pet_type",
           "type": "pet_type",
@@ -892,6 +949,36 @@
           "concurrently": false,
           "method": "btree",
           "with": {}
+        },
+        "posts_colours_idx": {
+          "name": "posts_colours_idx",
+          "columns": [
+            {
+              "expression": "colours",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "gin",
+          "with": {}
+        },
+        "posts_finish_token_uq": {
+          "name": "posts_finish_token_uq",
+          "columns": [
+            {
+              "expression": "finish_token",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": true,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
         }
       },
       "foreignKeys": {
@@ -950,6 +1037,13 @@
           "type": "text",
           "primaryKey": false,
           "notNull": true
+        },
+        "locale": {
+          "name": "locale",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "'en'"
         },
         "filters": {
           "name": "filters",
@@ -1376,6 +1470,13 @@
           "type": "boolean",
           "primaryKey": false,
           "notNull": false
+        },
+        "locale": {
+          "name": "locale",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "'en'"
         }
       },
       "indexes": {},

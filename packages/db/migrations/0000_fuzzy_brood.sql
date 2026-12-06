@@ -1,6 +1,5 @@
-CREATE EXTENSION IF NOT EXISTS postgis;
-CREATE EXTENSION IF NOT EXISTS vector;
---> statement-breakpoint
+CREATE EXTENSION IF NOT EXISTS postgis;--> statement-breakpoint
+CREATE EXTENSION IF NOT EXISTS vector;--> statement-breakpoint
 CREATE TYPE "public"."claim_status" AS ENUM('waiting', 'yes', 'no', 'expired');--> statement-breakpoint
 CREATE TYPE "public"."landmark_kind" AS ENUM('market', 'school', 'pagoda', 'hospital', 'park', 'other');--> statement-breakpoint
 CREATE TYPE "public"."match_status" AS ENUM('new', 'checked', 'not_mine');--> statement-breakpoint
@@ -50,7 +49,8 @@ CREATE TABLE "landmarks" (
 	"kind" "landmark_kind" DEFAULT 'other' NOT NULL,
 	"point" geometry(point) NOT NULL,
 	"osm_id" text,
-	"created_at" timestamp with time zone DEFAULT now() NOT NULL
+	"created_at" timestamp with time zone DEFAULT now() NOT NULL,
+	"updated_at" timestamp with time zone DEFAULT now() NOT NULL
 );
 --> statement-breakpoint
 CREATE TABLE "matches" (
@@ -86,6 +86,8 @@ CREATE TABLE "posts" (
 	"status" "post_status" DEFAULT 'live' NOT NULL,
 	"owner_id" text,
 	"guest_email" text,
+	"finish_token" text,
+	"guest_locale" text DEFAULT 'en' NOT NULL,
 	"pet_type" "pet_type" NOT NULL,
 	"sex" "pet_sex" DEFAULT 'unknown' NOT NULL,
 	"name" text,
@@ -113,6 +115,7 @@ CREATE TABLE "saved_searches" (
 	"id" uuid PRIMARY KEY DEFAULT gen_random_uuid() NOT NULL,
 	"user_id" text,
 	"email" text NOT NULL,
+	"locale" text DEFAULT 'en' NOT NULL,
 	"filters" jsonb DEFAULT '{}'::jsonb NOT NULL,
 	"embedding" vector(1024),
 	"point" geometry(point),
@@ -173,6 +176,7 @@ CREATE TABLE "user" (
 	"ban_expires" timestamp with time zone,
 	"phone_number" text,
 	"phone_number_verified" boolean,
+	"locale" text DEFAULT 'en' NOT NULL,
 	CONSTRAINT "user_email_unique" UNIQUE("email"),
 	CONSTRAINT "user_phone_number_unique" UNIQUE("phone_number")
 );
@@ -201,7 +205,9 @@ ALTER TABLE "saved_searches" ADD CONSTRAINT "saved_searches_user_id_user_id_fk" 
 ALTER TABLE "account" ADD CONSTRAINT "account_user_id_user_id_fk" FOREIGN KEY ("user_id") REFERENCES "public"."user"("id") ON DELETE cascade ON UPDATE no action;--> statement-breakpoint
 ALTER TABLE "session" ADD CONSTRAINT "session_user_id_user_id_fk" FOREIGN KEY ("user_id") REFERENCES "public"."user"("id") ON DELETE cascade ON UPDATE no action;--> statement-breakpoint
 CREATE INDEX "abuse_reports_open_idx" ON "abuse_reports" USING btree ("status","reason","created_at");--> statement-breakpoint
+CREATE UNIQUE INDEX "abuse_reports_once_uq" ON "abuse_reports" USING btree ("post_id","reporter_id");--> statement-breakpoint
 CREATE INDEX "claims_waiting_idx" ON "claims" USING btree ("status","expires_at");--> statement-breakpoint
+CREATE UNIQUE INDEX "claims_one_waiting_uq" ON "claims" USING btree ("match_id") WHERE status = 'waiting';--> statement-breakpoint
 CREATE INDEX "landmarks_point_idx" ON "landmarks" USING gist ("point");--> statement-breakpoint
 CREATE UNIQUE INDEX "matches_pair_uq" ON "matches" USING btree ("lost_post_id","found_post_id");--> statement-breakpoint
 CREATE INDEX "photo_embeddings_hnsw_idx" ON "photo_embeddings" USING hnsw ("embedding" vector_cosine_ops);--> statement-breakpoint
@@ -209,6 +215,8 @@ CREATE UNIQUE INDEX "photos_post_position_uq" ON "photos" USING btree ("post_id"
 CREATE INDEX "posts_point_idx" ON "posts" USING gist ("point");--> statement-breakpoint
 CREATE INDEX "posts_open_idx" ON "posts" USING btree ("kind","status","pet_type","seen_at");--> statement-breakpoint
 CREATE INDEX "posts_owner_idx" ON "posts" USING btree ("owner_id");--> statement-breakpoint
+CREATE INDEX "posts_colours_idx" ON "posts" USING gin ("colours");--> statement-breakpoint
+CREATE UNIQUE INDEX "posts_finish_token_uq" ON "posts" USING btree ("finish_token");--> statement-breakpoint
 CREATE INDEX "account_userId_idx" ON "account" USING btree ("user_id");--> statement-breakpoint
 CREATE INDEX "session_userId_idx" ON "session" USING btree ("user_id");--> statement-breakpoint
 CREATE INDEX "verification_identifier_idx" ON "verification" USING btree ("identifier");
