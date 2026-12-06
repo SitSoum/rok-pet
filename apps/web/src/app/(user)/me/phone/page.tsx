@@ -6,11 +6,12 @@ import { TopBar } from "@/components/layout/TopBar";
 import { countryOptions } from "@/lib/countries";
 import { requireViewer } from "@/lib/viewer";
 import { PhoneCheck } from "./components/PhoneCheck";
+import { safeNext } from "@/lib/safeNext";
 
 // Phone check through the Telegram bot (deck pages 14 and 15). Asked once per account.
 export default async function PhonePage({ searchParams }: PageProps<"/me/phone">) {
   const { next } = await searchParams;
-  const backTo = typeof next === "string" && next.startsWith("/") && !next.startsWith("//") ? next : "/me";
+  const backTo = safeNext(next, "/me");
   const viewer = await requireViewer(`/me/phone?next=${encodeURIComponent(backTo)}`);
   const t = await getTranslations("phone");
   const verified = viewer.phoneVerified && !!viewer.phoneNumber;

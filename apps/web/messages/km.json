@@ -203,6 +203,8 @@
     "addPhoto": "បន្ថែមរូប",
     "addMore": "បន្ថែម {n} ទៀត",
     "takePhoto": "ថតរូប",
+    "cancelUpload": "បោះបង់ការផ្ទុកឡើង",
+    "uploaded": "បានបន្ថែមរូបថត",
     "uploading": "កំពុងផ្ទុកឡើង...",
     "remove": "ដកចេញ",
     "name": "ឈ្មោះ",

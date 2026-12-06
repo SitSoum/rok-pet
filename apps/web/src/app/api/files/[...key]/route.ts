@@ -8,6 +8,14 @@ export async function GET(_req: Request, { params }: { params: Promise<{ key: st
   const bytes = await (await storage()).get(key);
   if (!bytes) return new Response("Not found", { status: 404 });
   return new Response(Buffer.from(bytes), {
-    headers: { "content-type": "image/webp", "cache-control": "public, max-age=31536000, immutable" },
+    headers: {
+      "content-type": "image/webp",
+      "cache-control": "public, max-age=31536000, immutable",
+      // only ever a picture: no guessing the type, no scripts even if opened on its own
+      "x-content-type-options": "nosniff",
+      "content-security-policy": "default-src 'none'; img-src 'self'; style-src 'unsafe-inline'; sandbox",
+      "content-disposition": 'inline; filename="photo.webp"',
+      "cross-origin-resource-policy": "same-site",
+    },
   });
 }

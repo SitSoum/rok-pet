@@ -1,20 +1,25 @@
 "use client";
 
 import { MAX_PHOTOS } from "@rokpet/core/shared/rules";
-import { Camera, Plus, SpinnerGap, X } from "@phosphor-icons/react";
+import { Camera, Plus, X } from "@phosphor-icons/react";
 import { useTranslations } from "next-intl";
 import { useEffect, useRef, useState } from "react";
 import { alertError } from "@/lib/alert";
-import { api } from "@/lib/api";
+import { ApiError, uploadWithProgress } from "@/lib/api";
 import { useErrorText } from "@/lib/errorText";
 import { cn } from "@/lib/utils";
+import { UploadRing } from "./UploadRing";
 
 export type PickedPhoto = { key: string; url: string };
+
+// A photo on its way up: shown at once from the device, dimmed, with the ring over it
+type Sending = { id: string; preview: string; progress: number; state: "sending" | "done"; abort: () => void };
 
 // =========================
 // PHOTO PICKER
 // =========================
-// Up to 3 photos. Each one uploads at once (the server shrinks it and drops GPS data).
+// Up to 3 photos. Each one uploads at once (the server shrinks it and drops GPS data), shown
+// straight away from the device with a ring that fills; a check mark when it is safe on the server.
 // The first is the main photo; tap another to make it the main one.
 export function PhotoPicker({
   photos,
@@ -30,7 +35,8 @@ export function PhotoPicker({
   const t = useTranslations("form");
   const errorText = useErrorText();
   const input = useRef<HTMLInputElement>(null);
-  const [uploading, setUploading] = useState(0);
+  const [sending, setSending] = useState<Sending[]>([]);
+  const uploading = sending.length;
   // the newest list, for uploads that finish after a later change
   const latest = useRef(photos);
   useEffect(() => {
@@ -40,21 +46,38 @@ export function PhotoPicker({
   // =========================
   // UPLOAD
   // =========================
-  const add = async (files: FileList | null) => {
-    const list = Array.from(files ?? []).slice(0, max - photos.length);
-    setUploading((n) => n + list.length);
-    for (const file of list) {
-      try {
-        const body = new FormData();
-        body.append("photo", file);
-        const photo = await api<PickedPhoto>("/api/photos", { method: "POST", body });
-        onChange([...latest.current, photo].slice(0, max));
-      } catch (err) {
-        alertError(errorText(err));
-      } finally {
-        setUploading((n) => n - 1);
-      }
+  const patch = (id: string, change: Partial<Sending>) => setSending((all) => all.map((s) => (s.id === id ? { ...s, ...change } : s)));
+  const drop = (id: string) =>
+    setSending((all) => {
+      const gone = all.find((s) => s.id === id);
+      if (gone) URL.revokeObjectURL(gone.preview);
+      return all.filter((s) => s.id !== id);
+    });
+
+  const send = async (file: File) => {
+    const id = crypto.randomUUID();
+    const body = new FormData();
+    body.append("photo", file);
+    const upload = uploadWithProgress<PickedPhoto>("/api/photos", body, (progress) => patch(id, { progress }));
+    setSending((all) => [...all, { id, preview: URL.createObjectURL(file), progress: 0, state: "sending", abort: upload.abort }]);
+    try {
+      const photo = await upload.done;
+      // have the server's copy ready before it takes the preview's place, so nothing flickers
+      await preload(photo.url);
+      patch(id, { state: "done", progress: 1 });
+      const still = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+      await new Promise((r) => setTimeout(r, still ? 400 : 1200)); // check mark, then the fade
+      onChange([...latest.current, photo].slice(0, max));
+    } catch (err) {
+      if (!(err instanceof ApiError && err.code === "cancelled")) alertError(errorText(err));
+    } finally {
+      drop(id);
     }
+  };
+
+  const add = (files: FileList | null) => {
+    const list = Array.from(files ?? []).slice(0, max - photos.length - uploading);
+    for (const file of list) void send(file);
     if (input.current) input.current.value = "";
   };
 
@@ -80,11 +103,13 @@ export function PhotoPicker({
         ))}
 
         {/* UPLOADING */}
-        {Array.from({ length: uploading }, (_, i) => (
-          <li key={`u${i}`} className="grid aspect-square place-items-center rounded-lg bg-muted text-xs text-muted-foreground">
-            <span className="flex flex-col items-center gap-1">
-              <SpinnerGap className="size-5 animate-spin" />
-              {t("uploading")}
+        {sending.map((s) => (
+          <li key={s.id} className="relative aspect-square overflow-hidden rounded-lg bg-muted" aria-busy={s.state === "sending"}>
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src={s.preview} alt="" className="size-full object-cover" />
+            <UploadRing progress={s.progress} state={s.state} onCancel={s.abort} cancelLabel={t("cancelUpload")} />
+            <span className="sr-only" role="status">
+              {s.state === "done" ? t("uploaded") : `${t("uploading")} ${Math.round(s.progress * 100)}%`}
             </span>
           </li>
         ))}
@@ -115,4 +140,11 @@ export function PhotoPicker({
       />
     </div>
   );
+}
+
+// Load an image fully before showing it
+function preload(url: string): Promise<void> {
+  const img = new Image();
+  img.src = url;
+  return img.decode().catch(() => undefined);
 }

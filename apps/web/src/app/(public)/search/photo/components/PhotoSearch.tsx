@@ -118,7 +118,7 @@ export function PhotoSearch({ signedIn }: { signedIn: boolean }) {
         </section>
       )}
 
-      <input ref={camera} type="file" accept="image/*" capture="environment" hidden onChange={(e) => search(e.target.files)} />
+      <input ref={camera} type="file" accept="image/jpeg,image/png,image/webp,image/heic,image/heif" capture="environment" hidden onChange={(e) => search(e.target.files)} />
       <input ref={gallery} type="file" accept="image/jpeg,image/png,image/webp,image/heic,image/heif" hidden onChange={(e) => search(e.target.files)} />
     </div>
   );

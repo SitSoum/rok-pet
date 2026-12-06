@@ -34,7 +34,7 @@ export function alertSuccess(title: string, text?: string) {
   return base().fire({
     icon: "success",
     iconColor: "var(--found)",
-    title,
+    titleText: title, // plain text, never read as HTML
     text,
     timer: 1800,
     timerProgressBar: !reduced(),
@@ -47,7 +47,7 @@ export function alertError(title: string, text?: string) {
   return base().fire({
     icon: "error",
     iconColor: "var(--destructive)",
-    title,
+    titleText: title, // plain text, never read as HTML
     text,
     confirmButtonText: okText(),
   });

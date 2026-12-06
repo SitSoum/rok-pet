@@ -146,3 +146,19 @@
   from { background-position: 150% 0; }
   to { background-position: -50% 0; }
 }
+
+/* Upload finished: the check mark draws itself, then the cover fades out */
+.upload-check {
+  stroke-dasharray: 24;
+  stroke-dashoffset: 24;
+  animation: draw-check 350ms ease-out 100ms forwards;
+}
+.upload-done {
+  animation: fade-away 300ms ease-in 900ms forwards;
+}
+@keyframes draw-check { to { stroke-dashoffset: 0; } }
+@keyframes fade-away { to { opacity: 0; } }
+@media (prefers-reduced-motion: reduce) {
+  .upload-check { animation: none; stroke-dashoffset: 0; }
+  .upload-done { animation: none; }
+}

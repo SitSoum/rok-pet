@@ -576,6 +576,38 @@ DEV_LOGIN=on. No photo is put in the project folder.
 Checked: 24 posts added; the home list shows the photos.
 
 -----------------------------------------------------------------
+6 Dec 2026  21. Upload safety, page security headers, upload ring
+-----------------------------------------------------------------
+Commands:
+  packages/core:  bunx vitest run src/posts/photo.service.test.ts
+Changes to generated files: none (no new packages; sharp was already there)
+
+Photos (packages/core/src/posts/photo.service.ts):
+  - the type comes from the file's first bytes: JPEG, PNG, WebP or HEIC only. A ZIP, SVG, HTML,
+    PDF or program renamed to .jpg is refused (photo_type).
+  - pixel bomb: the header is read first; over 40 million pixels or a side over 12 000 px is
+    refused before decoding; decoding stops after 10 seconds; only the first frame is read.
+  - every photo is redrawn as a new WebP, so EXIF (GPS), anything stuck on the end of the file
+    and data hidden in the pixels' lowest bits are gone.
+  - photo.service.test.ts: 10 tests (zip as .jpg, SVG, HTML, pixel bomb, broken file, zip stuck
+    on a real JPEG, EXIF GPS removed).
+Uploads (apps/web/src/lib/upload.ts): both upload routes stop reading a body over 8 MB + 64 KB
+  instead of loading it all first.
+Photo files (/api/files): nosniff, a sandbox policy, inline as photo.webp, same-site only.
+Pages (apps/web/src/proxy.ts, new): Content Security Policy with a fresh nonce per request
+  (scripts only ours; map tiles from tiles.openfreemap.org; the R2 photo address if set; eval
+  and the reload socket only in dev), no framing, nosniff, referrer policy, permissions policy,
+  HSTS outside dev.
+Sign-in and phone pages: the "next" address must be a path on this site (lib/safeNext.ts).
+Alerts: the title is set as plain text.
+Upload ring (components/form/UploadRing.tsx, PhotoPicker.tsx, lib/api.ts uploadWithProgress):
+  a ring fills over the photo while it goes up; tapping it cancels; a check mark draws itself
+  in its place, then fades and leaves the photo.
+
+Checked: map, home and post form work under the policy with no violations; ring, check mark,
+cancel and a refused fake .jpg seen in the browser.
+
+-----------------------------------------------------------------
 NEXT ENTRIES: copy this shape
 -----------------------------------------------------------------
 Date  number. What

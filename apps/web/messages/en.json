@@ -203,6 +203,8 @@
     "addPhoto": "Add photo",
     "addMore": "Add {n} more",
     "takePhoto": "Take a photo",
+    "cancelUpload": "Cancel upload",
+    "uploaded": "Photo added",
     "uploading": "Uploading...",
     "remove": "Remove",
     "name": "Name",
