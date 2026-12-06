@@ -280,6 +280,8 @@
     "botSteps": "នៅក្នុង bot ចុច Start រួចចុច Share my phone number។ បន្ទាប់មកត្រឡប់មកទីនេះវិញ។",
     "haveShared": "ខ្ញុំបានចែករំលែកលេខរួចហើយ",
     "noTelegram": "មិនមាន Telegram? ទាញយកនៅទីនេះ",
+    "scanTitle": "Telegram នៅលើទូរស័ព្ទរបស់អ្នក?",
+    "scanHelp": "ស្កេនកូដនេះដោយកាមេរ៉ាទូរស័ព្ទ។ វានឹងបើក bot របស់ Rok Pet។",
     "enterCode": "បញ្ចូលលេខកូដ 6 ខ្ទង់ពី Telegram",
     "sentTo": "បានផ្ញើទៅ {phone}",
     "submit": "បញ្ជូន",

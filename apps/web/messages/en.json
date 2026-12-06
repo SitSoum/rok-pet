@@ -280,6 +280,8 @@
     "botSteps": "In the bot, tap Start, then Share my phone number. Then come back here.",
     "haveShared": "I shared my number",
     "noTelegram": "No Telegram? Get it here",
+    "scanTitle": "Telegram on your phone?",
+    "scanHelp": "Scan this with your phone's camera. It opens the Rok Pet bot.",
     "enterCode": "Enter the 6-digit code from Telegram",
     "sentTo": "Sent to {phone}",
     "submit": "Submit",

@@ -4,6 +4,7 @@ import { formatKhPhone, normalizeKhPhone } from "@rokpet/core/accounts/phone";
 import { CircleCheck, Send } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
+import { QRCodeSVG } from "qrcode.react";
 import { useEffect, useState } from "react";
 import { BottomBar } from "@/components/feedback/BottomBar";
 import { Note } from "@/components/feedback/Note";
@@ -32,6 +33,7 @@ export function PhoneCheck({ backTo, verifiedPhone, botName }: { backTo: string;
   const [busy, setBusy] = useState(false);
   const [wait, setWait] = useState(0);
   const phone = normalizeKhPhone(raw);
+  const botLink = `https://t.me/${botName}?start=link`;
 
   useEffect(() => {
     if (wait <= 0) return;
@@ -107,11 +109,17 @@ export function PhoneCheck({ backTo, verifiedPhone, botName }: { backTo: string;
           <div className="space-y-4 text-center">
             <h2 className="font-semibold">{t("openTelegramTitle")}</h2>
             <Button asChild size="cta" className="bg-[#1d74b8] hover:bg-[#1d74b8]/90">
-              <a href={`https://t.me/${botName}?start=link`} target="_blank" rel="noreferrer">
+              <a href={botLink} target="_blank" rel="noreferrer">
                 <Send />
                 {t("openTelegram")}
               </a>
             </Button>
+            {/* QR: on a laptop, Telegram is often only on the phone */}
+            <div className="hidden flex-col items-center gap-2 pt-1 md:flex">
+              <p className="text-sm font-semibold">{t("scanTitle")}</p>
+              <QRCodeSVG value={botLink} size={168} marginSize={2} title={t("openTelegram")} className="rounded-lg bg-white" />
+              <p className="max-w-64 text-sm text-muted-foreground">{t("scanHelp")}</p>
+            </div>
             <Note className="text-left">{t("botSteps")}</Note>
             <a href="https://telegram.org/apps" target="_blank" rel="noreferrer" className="inline-flex min-h-11 items-center text-sm text-[#1d74b8]">
               {t("noTelegram")}
