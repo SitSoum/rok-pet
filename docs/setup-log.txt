@@ -382,6 +382,46 @@ Checked in the browser as a staff admin: hide (public page 404, reports moved to
 dismiss, show phone, ban (sessions removed) and unban, claims list, landmark search, edit and add,
 and the audit log rows for each. Long landmark names now wrap so Edit stays on screen.
 
+-----------------------------------------------------------------
+6 Dec 2026  13. Real outside services, ready for their keys
+-----------------------------------------------------------------
+Commands:
+  services/similarity:  go mod init github.com/SitSoum/rok-pet/services/similarity
+  services/similarity:  go get github.com/yalue/onnxruntime_go@latest golang.org/x/image@latest
+  services/similarity:  go mod tidy
+  apps/worker:          bun add grammy
+Changes to generated files:
+  services/similarity/go.mod, go.sum   ADDED by go mod init / go get (onnxruntime_go 1.38.0,
+                                       x/image 0.48.0)
+  apps/worker/package.json, bun.lock   CHANGED by bun add (grammy 1.48.0)
+  compose.yaml                         CHANGED  "similarity" service under profile "photos" (starts
+                                                only when named), model folder mounted read-only
+  .env.example                         CHANGED  Telegram name, APP_URL, Brevo, SIMILARITY_URL,
+                                                MODELS_DIR, LOCAL_FILES_DIR
+
+New files (hand written):
+  services/similarity/main.go              POST /v1/embed, GET /healthz; ONNX Runtime 1.31.0
+  services/similarity/internal/prep        photo to 224 x 224 pixels, model answer to fingerprint
+                                           (go test, no model needed)
+  services/similarity/Dockerfile, README   build, and how to export DINOv2 large to ONNX
+  packages/clients/src/brevo.ts            Brevo HTTP API (was a stub)
+  apps/worker/src/bot.ts                   Telegram bot: Start, share own contact, link the number
+  packages/core/src/shared/env.ts          production start check, names missing keys
+  apps/web/src/instrumentation.ts          runs that check when the website starts
+
+Changed:
+  packages/clients/src/storage.ts   photos stay on this machine for now (owner, 6 Dec), in a folder
+                                    outside the project: <home>/rokpet-data/files, or LOCAL_FILES_DIR.
+                                    Allowed in production too. R2 stays a stub.
+                                    The test photos were copied there from .data/files.
+  apps/web/src/lib/auth.ts          Google is registered only when both its keys are set
+  apps/worker/src/index.ts          start check; the bot runs when TELEGRAM_BOT_TOKEN is set
+
+Not checked yet (needs keys or the model): sending through Brevo, the bot on Telegram, Google
+sign-in, the similarity service with the real model. Checked: Go tests, typecheck, the start check
+in production mode, the worker without a token, photos served from the new folder, sign-in page
+without Google keys.
+
 
 -----------------------------------------------------------------
 NEXT ENTRIES: copy this shape

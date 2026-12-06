@@ -5,7 +5,7 @@ import { cn } from "@/lib/utils";
 // PET PHOTO
 // =========================
 // Square photo with a soft placeholder when there is none. Plain <img>: photos come from our
-// own /api/files route or R2, already shrunk to WebP on upload.
+// own /api/files route (local folder) or R2, already shrunk to WebP on upload.
 export function PetPhoto({
   src,
   alt,

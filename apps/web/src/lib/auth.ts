@@ -33,12 +33,11 @@ export const auth = betterAuth({
 
   emailAndPassword: { enabled: devLogin },
 
-  socialProviders: {
-    google: {
-      clientId: process.env.GOOGLE_CLIENT_ID ?? "",
-      clientSecret: process.env.GOOGLE_CLIENT_SECRET ?? "",
-    },
-  },
+  // Google only once its keys are set; until then the button shows "could not sign in"
+  socialProviders:
+    process.env.GOOGLE_CLIENT_ID && process.env.GOOGLE_CLIENT_SECRET
+      ? { google: { clientId: process.env.GOOGLE_CLIENT_ID, clientSecret: process.env.GOOGLE_CLIENT_SECRET } }
+      : {},
 
   plugins: [
     // roles: user (default), staff, admin. Only admin may use the admin API.

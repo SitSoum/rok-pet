@@ -7,6 +7,15 @@
     "start": "bun --env-file=../../.env src/index.ts",
     "typecheck": "tsc -p ."
   },
-  "dependencies": { "pg-boss": "^10", "@rokpet/core": "workspace:*", "@rokpet/db": "workspace:*", "@rokpet/clients": "workspace:*" },
-  "devDependencies": { "typescript": "^5", "@types/bun": "latest" }
+  "dependencies": {
+    "@rokpet/clients": "workspace:*",
+    "@rokpet/core": "workspace:*",
+    "@rokpet/db": "workspace:*",
+    "grammy": "^1.48.0",
+    "pg-boss": "^10"
+  },
+  "devDependencies": {
+    "typescript": "^5",
+    "@types/bun": "latest"
+  }
 }

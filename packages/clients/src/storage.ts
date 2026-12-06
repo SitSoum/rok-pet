@@ -1,7 +1,9 @@
 import { mkdir, readFile, writeFile } from 'node:fs/promises';
+import os from 'node:os';
 import path from 'node:path';
 
-// Photo storage. Cloudflare R2 when R2_BUCKET is set, else a local folder for development.
+// Photo storage. A folder on this machine for now (also on the server: set LOCAL_FILES_DIR to a
+// folder that is backed up). Cloudflare R2 takes over once R2_BUCKET is set.
 // Keys look like "photos/<uuid>.webp".
 
 export interface PhotoStorage {
@@ -11,20 +13,21 @@ export interface PhotoStorage {
 }
 
 // =========================
-// LOCAL FOLDER (development only)
+// LOCAL FOLDER
 // =========================
-// Files go to <repo>/.data/files; the website serves them at /api/files/<key>.
-const localDir = () => process.env.LOCAL_FILES_DIR ?? path.resolve(process.cwd(), '..', '..', '.data', 'files');
+// Files live outside the project folder, in <home>/rokpet-data/files unless LOCAL_FILES_DIR says
+// otherwise. The website and the worker use the same folder; the website serves it at /api/files/<key>.
+export const localFilesDir = () => process.env.LOCAL_FILES_DIR ?? path.join(os.homedir(), 'rokpet-data', 'files');
 
 const local: PhotoStorage = {
   async put(key, bytes) {
-    const file = path.join(localDir(), key);
+    const file = path.join(localFilesDir(), key);
     await mkdir(path.dirname(file), { recursive: true });
     await writeFile(file, bytes);
   },
   async get(key) {
     try {
-      return new Uint8Array(await readFile(path.join(localDir(), key)));
+      return new Uint8Array(await readFile(path.join(localFilesDir(), key)));
     } catch {
       return null;
     }
@@ -43,7 +46,6 @@ export async function storage(): Promise<PhotoStorage> {
     const { r2Storage } = await import('./r2');
     chosen = r2Storage();
   } else {
-    if (process.env.NODE_ENV === 'production') throw new Error('R2_BUCKET is not set: production needs real photo storage');
     chosen = local;
   }
   return chosen;

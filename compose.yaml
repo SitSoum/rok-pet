@@ -18,9 +18,15 @@ services:
       timeout: 3s
       retries: 20
 
-  # similarity:   # the Go + DINOv2 photo service, added when its image is ready
-  #   image: ...
-  #   ports: ["127.0.0.1:8090:8080"]
+  # The photo likeness service (services/similarity). Needs the model file first (its README).
+  # Starts only when named: docker compose up -d --wait similarity
+  similarity:
+    build: ./services/similarity
+    profiles: ["photos"]
+    ports:
+      - "127.0.0.1:8090:8080"
+    volumes:
+      - ${MODELS_DIR:-${HOME:-${USERPROFILE}}/rokpet-data/models}:/models:ro
 
 volumes:
   dbdata:
