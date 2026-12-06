@@ -56,17 +56,23 @@ export function LoadMore({ filters, firstHasMore }: { filters: ListFilters; firs
   return (
     <>
       {loaded.length > 0 && (
-        <ul className="mt-2.5 grid grid-cols-2 gap-2.5">
-          {loaded.map((p) => (
-            <li key={p.id} className="motion-safe:animate-in motion-safe:fade-in motion-safe:duration-300">
-              <PetCard post={p} />
-            </li>
-          ))}
-        </ul>
+        <div className="@container">
+          <ul className="mt-2.5 grid grid-cols-2 gap-2.5 @xl:grid-cols-3 @3xl:grid-cols-4 @5xl:grid-cols-5 @xl:gap-4">
+            {loaded.map((p) => (
+              <li key={p.id} className="motion-safe:animate-in motion-safe:fade-in motion-safe:duration-300">
+                <PetCard post={p} />
+              </li>
+            ))}
+          </ul>
+        </div>
       )}
 
       {/* LOADING: grey cards where the next ones will be */}
-      {busy && <PetGridSkeleton count={2} className="mt-2.5" />}
+      {busy && (
+        <div className="@container">
+          <PetGridSkeleton count={4} className="mt-2.5" />
+        </div>
+      )}
 
       {/* FAILED: try again */}
       {failed && !busy && (

@@ -495,5 +495,9 @@
   "safety": {
     "neverPay": "Never pay a reward before you see your pet.",
     "meetPublic": "Meet in a public place."
+  },
+  "aside": {
+    "quickTitle": "Quick actions",
+    "safetyTitle": "Stay safe"
   }
 }

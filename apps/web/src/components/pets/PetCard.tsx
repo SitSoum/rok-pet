@@ -43,12 +43,15 @@ export function PetCard({ post }: { post: PostCard }) {
 
 export function PetGrid({ posts }: { posts: PostCard[] }) {
   return (
-    <ul className="grid grid-cols-2 gap-2.5">
-      {posts.map((p) => (
-        <li key={p.id}>
-          <PetCard post={p} />
-        </li>
-      ))}
-    </ul>
+    // 2 a row on a phone; 3 to 5 when the list itself is wider (tablet, desktop)
+    <div className="@container">
+      <ul className="grid grid-cols-2 gap-2.5 @xl:grid-cols-3 @3xl:grid-cols-4 @5xl:grid-cols-5 @xl:gap-4">
+        {posts.map((p) => (
+          <li key={p.id}>
+            <PetCard post={p} />
+          </li>
+        ))}
+      </ul>
+    </div>
   );
 }

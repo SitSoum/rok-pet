@@ -19,18 +19,25 @@ export default async function PostPage({ params }: PageProps<"/posts/[id]">) {
   });
 
   return (
-    <MobilePage>
-      {/* PHOTOS */}
-      <PostGallery post={post} />
+    <MobilePage width="detail">
+      {/* From 1024 px: photos on the left (they stay in view), details on the right */}
+      <div className="flex flex-1 flex-col lg:grid lg:grid-cols-2 lg:items-start lg:gap-8">
+        {/* PHOTOS */}
+        <div className="md:overflow-hidden md:rounded-2xl lg:sticky lg:top-6">
+          <PostGallery post={post} />
+        </div>
 
-      {/* SUMMARY */}
-      <PostSummary post={post} />
+        <div className="flex flex-1 flex-col md:mt-4 md:overflow-hidden md:rounded-2xl lg:mt-0">
+          {/* SUMMARY */}
+          <PostSummary post={post} />
 
-      {/* PLACE */}
-      <PostPlace post={post} />
+          {/* PLACE */}
+          <PostPlace post={post} />
 
-      {/* ACTIONS */}
-      <PostActions post={post} signedIn={!!viewer} />
+          {/* ACTIONS */}
+          <PostActions post={post} signedIn={!!viewer} />
+        </div>
+      </div>
     </MobilePage>
   );
 }

@@ -13,7 +13,7 @@ export default async function SignInPage({ searchParams }: PageProps<"/sign-in">
   const backTo = safeNext(next, "/");
 
   return (
-    <MobilePage className="bg-card px-6 py-10">
+    <MobilePage className="bg-card px-6 py-10 md:my-12 md:flex-none md:rounded-2xl md:px-10 md:py-10">
       {/* BRAND */}
       <SignInBrand />
 

@@ -12,7 +12,7 @@ export default async function SearchPage({ searchParams }: PageProps<"/search">)
   const result = await searchPosts(filters);
 
   return (
-    <MobilePage withTabs>
+    <MobilePage withTabs width="feed">
       {/* HEADER */}
       <SearchHeader filters={filters} />
 

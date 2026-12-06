@@ -23,7 +23,7 @@ export default async function PosterPage({ params }: PageProps<"/posts/[id]/post
   const phone = post.isOwner && viewer?.phoneVerified && viewer.phoneNumber ? formatPhone(viewer.phoneNumber) : null;
 
   return (
-    <MobilePage className="print:bg-white">
+    <MobilePage width="detail" className="print:bg-white">
       {/* HEADER */}
       <TopBar title={t("title")} backHref={`/posts/${id}`} className="print:hidden" />
 

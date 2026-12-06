@@ -16,9 +16,9 @@ export async function NearbyList({ filters, result }: { filters: ListFilters; re
   const t = await getTranslations("home");
 
   return (
-    <section className="mt-3">
+    <section className="mt-3 md:mt-6">
       {/* TABS */}
-      <div className="flex items-center justify-between bg-card pr-2">
+      <div className="flex items-center justify-between bg-card pr-2 md:rounded-xl md:px-2">
         <LinkTabs
           className="border-b-0"
           tabs={[
@@ -33,13 +33,13 @@ export async function NearbyList({ filters, result }: { filters: ListFilters; re
       </div>
 
       {/* LOCATION */}
-      <div className="flex items-center justify-between px-4 pt-1">
+      <div className="flex items-center justify-between px-4 pt-1 md:px-1 md:pt-3">
         <LocateButton />
         <span className="text-xs text-muted-foreground">{t("count", { count: result.total })}</span>
       </div>
 
       {/* LIST */}
-      <div className="px-3 pb-4 pt-1">
+      <div className="@container px-3 pb-4 pt-1 md:px-0">
         {result.posts.length === 0 ? (
           <EmptyState title={t("emptyTitle")} text={t("emptyText")}>
             <Button asChild size="cta">

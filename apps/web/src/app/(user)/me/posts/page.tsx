@@ -21,7 +21,7 @@ export default async function MyPostsPage({ searchParams }: PageProps<"/me/posts
   const list = showClosed ? closed : open;
 
   return (
-    <MobilePage withTabs>
+    <MobilePage withTabs width="feed">
       {/* HEADER */}
       <TopBar title={t("title")} backHref="/me" />
       <LinkTabs

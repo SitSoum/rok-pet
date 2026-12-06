@@ -10,7 +10,7 @@ export default async function PhotoSearchPage() {
   const t = await getTranslations("photoSearch");
   const viewer = await getViewer();
   return (
-    <MobilePage withTabs>
+    <MobilePage withTabs width="feed">
       <TopBar title={t("title")} backHref="/" />
       <PhotoSearch signedIn={!!viewer} />
     </MobilePage>

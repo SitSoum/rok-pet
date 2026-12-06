@@ -17,7 +17,7 @@ export default async function SavedSearchesPage() {
   const list = await listMySavedSearches(viewer);
 
   return (
-    <MobilePage withTabs>
+    <MobilePage withTabs width="feed">
       <TopBar title={t("title")} backHref="/me" />
 
       {list.length === 0 ? (

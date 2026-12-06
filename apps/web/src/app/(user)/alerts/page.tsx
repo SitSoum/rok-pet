@@ -25,7 +25,7 @@ export default async function AlertsPage({ searchParams }: PageProps<"/alerts">)
   const hasLostPosts = (await getMyPosts(viewer)).some((p) => p.kind === "lost" && (p.status === "live" || p.status === "matched"));
 
   return (
-    <MobilePage withTabs>
+    <MobilePage withTabs width="feed">
       {/* HEADER */}
       <TopBar title={t("title")} />
       <LinkTabs

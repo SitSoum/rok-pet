@@ -1,5 +1,5 @@
 import { useTranslations } from "next-intl";
-import { MobilePage } from "@/components/layout/MobilePage";
+import { MobilePage, type PageWidth } from "@/components/layout/MobilePage";
 import { cn } from "@/lib/utils";
 
 // =========================
@@ -41,7 +41,7 @@ export function PetCardSkeleton() {
 
 export function PetGridSkeleton({ count = 4, className }: { count?: number; className?: string }) {
   return (
-    <ul aria-hidden className={cn("grid grid-cols-2 gap-2.5", className)}>
+    <ul aria-hidden className={cn("grid grid-cols-2 gap-2.5 @xl:grid-cols-3 @3xl:grid-cols-4 @5xl:grid-cols-5 @xl:gap-4", className)}>
       {Array.from({ length: count }, (_, i) => (
         <li key={i}>
           <PetCardSkeleton />
@@ -54,9 +54,9 @@ export function PetGridSkeleton({ count = 4, className }: { count?: number; clas
 // The orange bar at the top of most pages: back button and title
 function TopBarSkeleton() {
   return (
-    <div className="flex h-14 items-center gap-3 bg-primary px-3">
-      <Bone className="size-6 rounded-full bg-white/30" />
-      <Bone className="h-5 w-40 bg-white/30" />
+    <div className="flex h-14 items-center gap-3 bg-primary px-3 md:mb-2 md:h-10 md:bg-transparent md:px-0">
+      <Bone className="size-6 rounded-full bg-white/30 md:bg-muted" />
+      <Bone className="h-5 w-40 bg-white/30 md:h-7 md:w-56 md:bg-muted" />
     </div>
   );
 }
@@ -81,13 +81,13 @@ function RowSkeleton() {
 // Home: the header with search, the four quick actions, then cards
 export function HomeSkeleton() {
   return (
-    <MobilePage withTabs>
+    <MobilePage withTabs width="feed">
       <Loading>
-        <div className="space-y-3 bg-primary px-4 pb-4 pt-4">
+        <div className="space-y-3 bg-primary px-4 pb-4 pt-4 md:rounded-2xl md:px-8 md:py-8">
           <Bone className="h-6 w-24 bg-white/30" />
           <Bone className="h-11 w-full rounded-full bg-white/90" />
         </div>
-        <div className="grid grid-cols-4 gap-2 bg-card px-4 py-3">
+        <div className="grid grid-cols-4 gap-2 bg-card px-4 py-3 md:mt-3 md:rounded-xl xl:hidden">
           {Array.from({ length: 4 }, (_, i) => (
             <div key={i} className="flex flex-col items-center gap-2">
               <Bone className="size-11 rounded-full" />
@@ -95,11 +95,13 @@ export function HomeSkeleton() {
             </div>
           ))}
         </div>
-        <div className="mt-3 flex gap-4 bg-card px-4 py-3">
+        <div className="mt-3 flex gap-4 bg-card px-4 py-3 md:mt-6 md:rounded-xl">
           <Bone className="h-5 w-16" />
           <Bone className="h-5 w-16" />
         </div>
-        <PetGridSkeleton count={6} className="px-3 py-3" />
+        <div className="@container">
+          <PetGridSkeleton count={8} className="px-3 py-3 md:px-0" />
+        </div>
       </Loading>
     </MobilePage>
   );
@@ -108,15 +110,17 @@ export function HomeSkeleton() {
 // Search: the header, a row of filter chips, then cards
 export function SearchSkeleton() {
   return (
-    <MobilePage withTabs>
+    <MobilePage withTabs width="feed">
       <Loading>
         <TopBarSkeleton />
-        <div className="flex gap-2 overflow-hidden bg-card px-3 py-2.5">
+        <div className="flex gap-2 overflow-hidden bg-card px-3 py-2.5 md:rounded-xl">
           {Array.from({ length: 5 }, (_, i) => (
             <Bone key={i} className="h-9 w-20 shrink-0 rounded-full" />
           ))}
         </div>
-        <PetGridSkeleton count={6} className="px-3 py-3" />
+        <div className="@container">
+          <PetGridSkeleton count={8} className="px-3 py-3 md:px-0" />
+        </div>
       </Loading>
     </MobilePage>
   );
@@ -125,20 +129,22 @@ export function SearchSkeleton() {
 // One post: the big photo, the title and badges, then the place and the map
 export function PostSkeleton() {
   return (
-    <MobilePage>
-      <Loading>
-        <Bone className="aspect-square w-full rounded-none" />
-        <div className="space-y-3 bg-card p-4">
-          <Bone className="h-6 w-1/2" />
-          <Bone className="h-4 w-1/3" />
-          <div className="flex gap-2">
-            <Bone className="h-6 w-14 rounded-full" />
-            <Bone className="h-6 w-14 rounded-full" />
+    <MobilePage width="detail">
+      <Loading className="lg:grid lg:grid-cols-2 lg:gap-8">
+        <Bone className="aspect-square w-full rounded-none md:rounded-2xl" />
+        <div>
+          <div className="space-y-3 bg-card p-4 md:mt-4 md:rounded-t-2xl lg:mt-0">
+            <Bone className="h-6 w-1/2" />
+            <Bone className="h-4 w-1/3" />
+            <div className="flex gap-2">
+              <Bone className="h-6 w-14 rounded-full" />
+              <Bone className="h-6 w-14 rounded-full" />
+            </div>
           </div>
-        </div>
-        <div className="mt-3 space-y-3 bg-card p-4">
-          <Bone className="h-4 w-1/3" />
-          <Bone className="h-44 w-full rounded-xl" />
+          <div className="mt-3 space-y-3 bg-card p-4 md:rounded-b-2xl">
+            <Bone className="h-4 w-1/3" />
+            <Bone className="h-44 w-full rounded-xl" />
+          </div>
         </div>
       </Loading>
     </MobilePage>
@@ -148,8 +154,8 @@ export function PostSkeleton() {
 // The map: a grey map with the filter chips over it
 export function MapSkeleton() {
   return (
-    <MobilePage withTabs>
-      <Loading className="relative flex-1">
+    <MobilePage withTabs width="full">
+      <Loading className="relative flex-1 md:min-h-dvh">
         <Bone className="absolute inset-0 rounded-none" />
         <div className="relative flex gap-2 p-3">
           {Array.from({ length: 4 }, (_, i) => (
@@ -162,12 +168,12 @@ export function MapSkeleton() {
 }
 
 // Lists and simple pages: the top bar and a few rows
-export function PageSkeleton({ rows = 4, withTabs = true }: { rows?: number; withTabs?: boolean }) {
+export function PageSkeleton({ rows = 4, withTabs = true, width = withTabs ? "feed" : "form" }: { rows?: number; withTabs?: boolean; width?: PageWidth }) {
   return (
-    <MobilePage withTabs={withTabs}>
+    <MobilePage withTabs={withTabs} width={width}>
       <Loading>
         <TopBarSkeleton />
-        <div className="space-y-2.5 p-3">
+        <div className="space-y-2.5 p-3 md:px-0">
           {Array.from({ length: rows }, (_, i) => (
             <RowSkeleton key={i} />
           ))}

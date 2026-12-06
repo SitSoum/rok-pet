@@ -8,7 +8,7 @@ export async function MeHeader({ viewer }: { viewer: Viewer }) {
   const t = await getTranslations("me");
 
   return (
-    <header className="bg-primary px-4 pb-6 pt-[max(1.5rem,env(safe-area-inset-top))] text-primary-foreground">
+    <header className="bg-primary px-4 pb-6 pt-[max(1.5rem,env(safe-area-inset-top))] text-primary-foreground md:rounded-2xl md:px-6 md:py-6">
       <div className="flex items-center gap-4">
         {/* AVATAR */}
         <span className="grid size-16 shrink-0 place-items-center rounded-full bg-card text-2xl font-bold text-primary">{viewer.name.charAt(0).toUpperCase()}</span>

@@ -65,7 +65,7 @@ export function MapScreen() {
   return (
     <div className="relative flex flex-1 flex-col">
       {/* FILTERS */}
-      <div className="absolute inset-x-0 top-0 z-10 flex gap-2 overflow-x-auto bg-primary px-3 pb-3 pt-[max(0.75rem,env(safe-area-inset-top))]">
+      <div className="absolute inset-x-0 top-0 z-10 flex gap-2 overflow-x-auto bg-primary px-3 pb-3 pt-[max(0.75rem,env(safe-area-inset-top))] md:inset-x-auto md:left-4 md:top-4 md:bg-transparent md:p-0 md:drop-shadow-md">
         {(["all", "lost", "found", "week"] as const).map((f) => (
           <Chip key={f} pressed={filter === f} onClick={() => setFilter(f)}>
             {t(`map.${f}`)}
@@ -74,13 +74,13 @@ export function MapScreen() {
       </div>
 
       {/* MAP */}
-      <MapView center={centre} zoom={13} onReady={setMap} onMoveEnd={setCentre} className="h-[calc(100dvh-5rem)]">
+      <MapView center={centre} zoom={13} onReady={setMap} onMoveEnd={setCentre} className="h-[calc(100dvh-5rem)] md:h-dvh">
         <span className="absolute bottom-3 right-3 z-10 rounded-full bg-card px-3 py-1.5 text-xs font-semibold shadow">{t("map.here", { count: pins.length })}</span>
       </MapView>
 
       {/* PICKED PIN */}
       {picked && (
-        <div className="absolute inset-x-3 bottom-4 z-20 rounded-xl bg-card p-3 shadow-lg">
+        <div className="absolute inset-x-3 bottom-4 z-20 rounded-xl bg-card p-3 shadow-lg md:inset-x-auto md:bottom-6 md:left-4 md:w-96">
           <button type="button" onClick={() => setPicked(null)} className="absolute right-1 top-1 grid size-11 place-items-center text-muted-foreground" aria-label={t("common.close")}>
             ✕
           </button>

@@ -12,7 +12,7 @@ import { cn } from "@/lib/utils";
 // BOTTOM TABS
 // =========================
 // Home, Map, the big + (post), Alerts with its count of new matches, Me.
-export function BottomTabs() {
+export function BottomTabs({ className }: { className?: string }) {
   const t = useTranslations("nav");
   const path = usePathname();
   const { data } = useQuery({
@@ -30,7 +30,7 @@ export function BottomTabs() {
   ];
 
   return (
-    <nav className="fixed inset-x-0 bottom-0 z-30 mx-auto w-full max-w-md border-t bg-card pb-[env(safe-area-inset-bottom)]">
+    <nav className={cn("fixed inset-x-0 bottom-0 z-30 mx-auto w-full max-w-md border-t bg-card pb-[env(safe-area-inset-bottom)]", className)}>
       <ul className="grid grid-cols-5 items-end">
         {tabs.slice(0, 2).map((tab) => (
           <Tab key={tab.href} {...tab} />
