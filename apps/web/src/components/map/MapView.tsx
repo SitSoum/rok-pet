@@ -36,7 +36,9 @@ export function MapView({
   const box = useRef<HTMLDivElement>(null);
   const map = useRef<MlMap | null>(null);
   const moveEnd = useRef(onMoveEnd);
-  moveEnd.current = onMoveEnd;
+  useEffect(() => {
+    moveEnd.current = onMoveEnd;
+  });
 
   // =========================
   // CREATE ONCE

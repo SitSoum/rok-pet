@@ -422,6 +422,27 @@ sign-in, the similarity service with the real model. Checked: Go tests, typechec
 in production mode, the worker without a token, photos served from the new folder, sign-in page
 without Google keys.
 
+-----------------------------------------------------------------
+6 Dec 2026  14. Final check
+-----------------------------------------------------------------
+Commands: none (no new packages)
+Changes to generated files:
+  apps/web/eslint.config.mjs   CHANGED  ignore public/maplibre/** (MapLibre's own worker, copied in by
+                                        scripts/copy-maplibre-worker.ts; all 1,111 warnings came from it)
+
+Fixed for lint (React rules):
+  src/lib/useHydrated.ts                       useSyncExternalStore, no setState in an effect
+  src/components/form/PhotoPicker.tsx          ref kept up to date in an effect, not during render
+  src/components/map/MapView.tsx               same
+  src/app/(public)/map/components/MapScreen.tsx  "this week" reads the clock once, on open
+
+New tests: shared/env.test.ts, admin/admin.rules.test.ts, claims/claim.rules.test.ts.
+admin.rules.ts now imports @rokpet/db/schema only, so its tests need no database.
+
+Results: typecheck all packages, eslint clean, 20 unit tests, go test, next build all pass.
+The built site refuses to start in production without its keys and names them.
+Every page and the staff panel answer 200 locally; the map and the lost form render on a phone.
+
 
 -----------------------------------------------------------------
 NEXT ENTRIES: copy this shape

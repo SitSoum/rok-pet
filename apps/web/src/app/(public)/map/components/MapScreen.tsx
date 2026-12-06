@@ -35,10 +35,11 @@ export function MapScreen() {
     queryFn: () => api<{ pins: Pin[] }>(`/api/posts/map?lat=${centre.lat}&lng=${centre.lng}`).then((r) => r.pins),
   });
 
+  // the clock is read once, when the map opens
+  const [weekAgo] = useState(() => Date.now() - 7 * 86_400_000);
   const pins = useMemo(() => {
-    const weekAgo = Date.now() - 7 * 86_400_000;
     return (data ?? []).filter((p) => (filter === "all" ? true : filter === "week" ? new Date(p.seenAt).getTime() > weekAgo : p.kind === filter));
-  }, [data, filter]);
+  }, [data, filter, weekAgo]);
 
   // =========================
   // MARKERS

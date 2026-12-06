@@ -3,7 +3,7 @@
 import { MAX_PHOTOS } from "@rokpet/core/shared/rules";
 import { Camera, Loader2, Plus, X } from "lucide-react";
 import { useTranslations } from "next-intl";
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { toast } from "sonner";
 import { api } from "@/lib/api";
 import { useErrorText } from "@/lib/errorText";
@@ -31,8 +31,11 @@ export function PhotoPicker({
   const errorText = useErrorText();
   const input = useRef<HTMLInputElement>(null);
   const [uploading, setUploading] = useState(0);
+  // the newest list, for uploads that finish after a later change
   const latest = useRef(photos);
-  latest.current = photos;
+  useEffect(() => {
+    latest.current = photos;
+  });
 
   // =========================
   // UPLOAD

@@ -1,4 +1,4 @@
-import { schema } from '@rokpet/db';
+import { landmarkKind } from '@rokpet/db/schema';
 import { z } from 'zod';
 
 // Every staff action that changes something says why (FR-22, FR-25)
@@ -18,7 +18,7 @@ export const landmarkInput = z.object({
     .max(80)
     .optional()
     .transform((v) => (v ? v : null)),
-  kind: z.enum(schema.landmarkKind.enumValues),
+  kind: z.enum(landmarkKind.enumValues),
   lat: z.number().min(10).max(14.7),
   lng: z.number().min(102.3).max(107.7),
 });
