@@ -62,8 +62,10 @@ export function MapScreen() {
     });
   }, [map, pins, t]);
 
+  // As tall as the map (the screen minus the bottom tabs on a phone), so the picked-pin card
+  // sits on the map and never under the tabs
   return (
-    <div className="relative flex flex-1 flex-col">
+    <div className="relative h-[calc(100dvh-5rem)] md:h-dvh">
       {/* FILTERS */}
       <div className="absolute inset-x-0 top-0 z-10 flex gap-2 overflow-x-auto bg-primary px-3 pb-3 pt-[max(0.75rem,env(safe-area-inset-top))] md:inset-x-auto md:left-4 md:top-4 md:bg-transparent md:p-0 md:drop-shadow-md">
         {(["all", "lost", "found", "week"] as const).map((f) => (
