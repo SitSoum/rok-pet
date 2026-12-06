@@ -9,3 +9,6 @@ coverage/
 .DS_Store
 *.tsbuildinfo
 next-env.d.ts
+
+# local photos and emails in development
+.data/

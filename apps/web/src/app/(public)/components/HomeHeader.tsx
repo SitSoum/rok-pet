@@ -1,16 +1,22 @@
-export function HomeHeader() {
+import { getTranslations } from "next-intl/server";
+import { LanguageSwitch } from "@/components/layout/LanguageSwitch";
+import { SearchBox } from "@/components/pets/SearchBox";
+
+export async function HomeHeader() {
+  const t = await getTranslations("common");
+
   return (
-    <header className="bg-[#ff5000] px-4 pb-4 pt-6 text-white">
+    <header className="bg-primary px-4 pb-4 pt-[max(1rem,env(safe-area-inset-top))] text-primary-foreground">
       {/* TOP */}
-      <div className="flex items-center justify-between">
-        <h1 className="text-xl font-bold">Rok Pet</h1>
+      <div className="mb-3 flex items-center justify-between">
+        <h1 className="text-xl font-bold">{t("appName")}</h1>
 
         {/* LANGUAGE */}
-        <span className="rounded-full bg-white px-3 py-1 text-xs font-semibold text-[#c83c00]">ខ្មែរ | EN</span>
+        <LanguageSwitch />
       </div>
 
       {/* SEARCH */}
-      <div className="mt-3 rounded-full bg-white px-4 py-2 text-sm text-neutral-500">Search lost and found pets</div>
+      <SearchBox />
     </header>
   );
 }

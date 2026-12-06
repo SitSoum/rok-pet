@@ -1,0 +1,47 @@
+import PgBoss from 'pg-boss';
+
+// =========================
+// JOB NAMES
+// =========================
+// The website only adds jobs. apps/worker runs them.
+export const JOBS = {
+  embedPhotos: 'embed-photos', // { postId }
+  findMatches: 'find-matches', // { postId }
+  sendEmail: 'send-email', // EmailJob
+  expireClaims: 'expire-claims', // every 15 minutes
+  sendAlerts: 'send-alerts', // every hour
+} as const;
+export type JobName = (typeof JOBS)[keyof typeof JOBS];
+
+// =========================
+// SENDER
+// =========================
+// One pg-boss per process, started on first use. pg-boss 10 needs each queue created first.
+let boss: Promise<PgBoss> | null = null;
+const created = new Set<string>();
+
+export function getBoss(): Promise<PgBoss> {
+  if (!boss) {
+    const url = process.env.DATABASE_URL;
+    if (!url) throw new Error('DATABASE_URL is not set');
+    const instance = new PgBoss({ connectionString: url, supervise: false, schedule: false });
+    instance.on('error', (err) => console.error('[queue]', err));
+    boss = instance.start().then(() => instance);
+  }
+  return boss;
+}
+
+export async function ensureQueue(name: JobName): Promise<PgBoss> {
+  const b = await getBoss();
+  if (!created.has(name)) {
+    await b.createQueue(name);
+    created.add(name);
+  }
+  return b;
+}
+
+// retryLimit 3 with backoff: a mail server or the photo service being down for a minute loses nothing
+export async function enqueue(name: JobName, data: object): Promise<void> {
+  const b = await ensureQueue(name);
+  await b.send(name, data, { retryLimit: 3, retryDelay: 30, retryBackoff: true });
+}

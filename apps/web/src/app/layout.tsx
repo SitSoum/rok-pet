@@ -1,17 +1,39 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
+import { Noto_Sans, Noto_Sans_Khmer } from "next/font/google";
+import { NextIntlClientProvider } from "next-intl";
+import { getLocale } from "next-intl/server";
+import { Toaster } from "@/components/ui/sonner";
+import { cn } from "@/lib/utils";
 import "./globals.css";
 import { Providers } from "./providers";
+
+// Noto Sans for English, Noto Sans Khmer for Khmer (Geist has no Khmer letters)
+const noto = Noto_Sans({ subsets: ["latin"], variable: "--font-noto" });
+const notoKhmer = Noto_Sans_Khmer({ subsets: ["khmer"], variable: "--font-noto-khmer" });
 
 export const metadata: Metadata = {
   title: "Rok Pet",
   description: "Find lost pets in Phnom Penh",
 };
 
-export default function RootLayout({ children }: LayoutProps<"/">) {
+export const viewport: Viewport = {
+  themeColor: "#d93d00",
+  width: "device-width",
+  initialScale: 1,
+};
+
+export default async function RootLayout({ children }: LayoutProps<"/">) {
+  const locale = await getLocale();
+
   return (
-    <html lang="en" className="h-full antialiased">
-      <body className="min-h-full flex flex-col bg-neutral-100 text-neutral-900">
-        <Providers>{children}</Providers>
+    <html lang={locale} className={cn("h-full antialiased", noto.variable, notoKhmer.variable)}>
+      <body className="flex min-h-full flex-col bg-background text-foreground">
+        <NextIntlClientProvider>
+          <Providers>
+            {children}
+            <Toaster position="top-center" />
+          </Providers>
+        </NextIntlClientProvider>
       </body>
     </html>
   );

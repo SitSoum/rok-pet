@@ -9,7 +9,11 @@
     "typecheck": "tsc -p ."
   },
   "devDependencies": {
-    "typescript": "^5",
-    "@types/bun": "latest"
+    "@types/bun": "latest",
+    "@types/node": "^26.6.11",
+    "typescript": "^5"
+  },
+  "dependencies": {
+    "sharp": "^0.35.6"
   }
 }

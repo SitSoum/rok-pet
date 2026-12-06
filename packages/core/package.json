@@ -16,6 +16,10 @@
   },
   "dependencies": {
     "@rokpet/db": "workspace:*",
-    "drizzle-orm": "^0.44"
+    "drizzle-orm": "^0.44",
+    "pg-boss": "^10",
+    "sharp": "^0.35.6",
+    "zod": "^4",
+    "@rokpet/clients": "workspace:*"
   }
 }
