@@ -1,0 +1,11 @@
+{
+  "name": "@rokpet/core",
+  "private": true,
+  "type": "module",
+  "exports": { "./*": "./src/*.ts" },
+  "scripts": {
+    "typecheck": "tsc -p .",
+    "test": "vitest run"
+  },
+  "devDependencies": { "typescript": "^5", "vitest": "^3" }
+}

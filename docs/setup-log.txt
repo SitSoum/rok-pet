@@ -1,0 +1,137 @@
+ROK PET SETUP LOG
+=================
+
+Rule: set up each tool with its own command first (create-next-app, shadcn init, drizzle-kit ...).
+After that, any file can be changed freely. Every command we run to set up or change the project, and every change to a config file,
+is written here: what was run, which file changed, and what was added.
+
+Newest entries go at the bottom. One entry per change.
+
+
+-----------------------------------------------------------------
+6 Dec 2026  1. Project folder and git
+-----------------------------------------------------------------
+Commands (in D:\Rupp\Year_4\semester1):
+  mkdir rok-pet
+  cd rok-pet
+  git init -b main
+
+Files written by hand (no generator exists for a Bun workspace):
+  package.json          root workspace: "workspaces": ["apps/*", "packages/*"],
+                        scripts dev, dev:worker, typecheck, test, db:up, db:generate, db:migrate
+  tsconfig.base.json    shared TypeScript settings (strict, noUncheckedIndexedAccess, Bundler resolution)
+  .gitignore            node_modules, .next, dist, coverage, .env (keeps .env.example), *.tsbuildinfo, next-env.d.ts
+  .env.example          DATABASE_URL for the local Postgres on port 5433
+  .env                  copy of .env.example (not committed)
+
+
+-----------------------------------------------------------------
+6 Dec 2026  2. Website app (Next.js) from the official generator
+-----------------------------------------------------------------
+Command (in rok-pet/apps):
+  bunx create-next-app@latest web --ts --tailwind --eslint --app --src-dir \
+    --import-alias "@/*" --use-bun --skip-install --disable-git --yes
+
+Generated: next 16.5.0, react 19.3.1, tailwindcss 4.3.3 with @tailwindcss/turbopack,
+eslint 10 with eslint-config-next, TypeScript.
+
+Generated files left as they are:
+  apps/web/tsconfig.json
+  apps/web/eslint.config.mjs
+  apps/web/next-env.d.ts
+
+Changes to generated files:
+  apps/web/package.json
+    ADDED script   "typecheck": "next typegen && tsc --noEmit"
+                   (next typegen makes the route types such as LayoutProps before tsc runs)
+    ADDED deps     @rokpet/core, @rokpet/db (workspace:*), @tanstack/react-query ^5, zustand ^5, zod ^4
+
+  apps/web/next.config.ts
+    ADDED          transpilePackages: ["@rokpet/core", "@rokpet/db"]
+                   (our packages ship TypeScript source, so Next compiles them)
+    MISTAKE        the generated file was first replaced instead of added to. That removed the
+                   Tailwind loader and the build warned "Parsing CSS source code failed".
+                   The original text was not saved. The loader was put back from the
+                   @tailwindcss/turbopack README:
+                     turbopack: { rules: { "*.css": { loaders: ["@tailwindcss/turbopack"], as: "*.css" } } }
+                   Lesson: read a generated file before changing it.
+
+  apps/web/src/app/globals.css
+    REPLACED       with only:  @import "tailwindcss";
+    REMOVED        the template's colour variables, dark-mode block and Geist font variables
+                   (the Rok Pet look is orange on light grey, no dark mode yet)
+
+  apps/web/src/app/layout.tsx  (app code, not config)
+    REMOVED        Geist fonts, the "Create Next App" title
+    ADDED          title "Rok Pet", <Providers> wrapper for TanStack Query
+
+  apps/web/src/app/page.tsx      DELETED, the home page moved to src/app/(public)/page.tsx
+  apps/web/README.md             DELETED, the root README covers the project
+
+New files in apps/web (hand written):
+  src/app/providers.tsx                          TanStack Query client
+  src/app/(public)/page.tsx                      home, places the sections
+  src/app/(public)/components/HomeHeader.tsx     section: header, language, search
+  src/app/(public)/components/NearbyEmpty.tsx    section: empty list
+  src/app/api/health/route.ts                    thin route, uses @rokpet/core
+  src/stores/postDraft.ts                        the only Zustand store (post form draft)
+  empty folders kept with .gitkeep: (auth), (user)/me, (admin)/admin, src/components
+
+
+-----------------------------------------------------------------
+6 Dec 2026  3. Workspace packages (hand written, 3 to 10 lines each)
+-----------------------------------------------------------------
+apps/worker        package.json (pg-boss ^10), tsconfig.json (extends tsconfig.base.json),
+                   src/index.ts starts the job queue, no jobs yet
+packages/core      package.json (vitest ^3), tsconfig.json,
+                   src/shared/rules.ts, src/shared/time.ts, src/shared/time.test.ts,
+                   empty feature folders: posts matching claims alerts accounts places moderation
+packages/clients   package.json, tsconfig.json, src/README.ts (placeholder)
+packages/db        package.json (drizzle-orm ^0.44, postgres ^3, drizzle-kit ^0.31),
+                   tsconfig.json, drizzle.config.ts, src/schema.ts, src/index.ts, src/migrate.ts
+
+Command (in rok-pet):
+  bun install
+  Result: 421 packages, bun.lock created. Bun blocked 3 postinstall scripts (bun pm untrusted lists them).
+
+
+-----------------------------------------------------------------
+6 Dec 2026  4. Local database
+-----------------------------------------------------------------
+Files written by hand (Docker has no generator for this):
+  compose.yaml                     service "db", port 127.0.0.1:5433, volume dbdata, health check
+  packages/db/docker/Dockerfile    FROM pgvector/pgvector:pg17 + apt install postgresql-17-postgis-3
+    NOTE  the first try was FROM postgis/postgis:17-3.5 + pgvector. It failed because that image is
+          Debian bullseye and the PostgreSQL apt repo no longer has bullseye. Switched the base image.
+
+Commands (in rok-pet):
+  docker compose up -d --wait db
+  bun run db:generate        (runs drizzle-kit generate)
+    Generated: packages/db/migrations/0000_yummy_tombstone.sql and migrations/meta/
+    CHANGED   0000_yummy_tombstone.sql: ADDED at the top
+                CREATE EXTENSION IF NOT EXISTS postgis;
+                CREATE EXTENSION IF NOT EXISTS vector;
+              (drizzle-kit does not create extensions; the tables need them)
+  bun run db:migrate         (runs packages/db/src/migrate.ts)
+    Result: 14 tables, PostGIS 3.7.0, pgvector 0.8.7
+  docker compose stop db     (stopped after the checks)
+
+
+-----------------------------------------------------------------
+6 Dec 2026  5. Checks that passed
+-----------------------------------------------------------------
+  bun run typecheck                    all packages, no errors
+  cd packages/core && bun run test     4 tests passed (time.test.ts)
+  cd apps/web && bun run build         compiled, Tailwind CSS processed, routes /, /api/health
+  distance check in psql               a point 300 m from Toul Kork market measured 305 m
+
+
+-----------------------------------------------------------------
+NEXT ENTRIES: copy this shape
+-----------------------------------------------------------------
+Date  number. What
+Commands:
+  the exact command and the folder it ran in
+Changes to generated files:
+  file
+    ADDED / CHANGED / REMOVED  what, and why

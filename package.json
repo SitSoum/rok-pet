@@ -1,0 +1,14 @@
+{
+  "name": "rok-pet",
+  "private": true,
+  "workspaces": ["apps/*", "packages/*"],
+  "scripts": {
+    "dev": "bun run --filter web dev",
+    "dev:worker": "bun run --filter worker dev",
+    "typecheck": "bun run --filter '*' typecheck",
+    "test": "bun run --filter '*' test",
+    "db:up": "docker compose up -d --wait db",
+    "db:generate": "bun run --filter @rokpet/db generate",
+    "db:migrate": "bun run --filter @rokpet/db migrate"
+  }
+}
