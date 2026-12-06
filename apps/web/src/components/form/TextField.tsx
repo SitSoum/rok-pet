@@ -123,7 +123,12 @@ export function SelectField({ id, label, help, error, className, children, ...se
 export function FieldMessage({ id, help, error }: { id: string; help?: string; error?: string }) {
   if (!error && !help) return null;
   return (
-    <p id={`${id}-msg`} role={error ? "alert" : undefined} className={cn("px-1", error ? "text-sm text-destructive" : "text-xs text-muted-foreground")}>
+    <p
+      key={error ? "error" : "help"}
+      id={`${id}-msg`}
+      role={error ? "alert" : undefined}
+      className={cn("px-1", error ? "text-sm text-destructive motion-safe:animate-in motion-safe:fade-in motion-safe:slide-in-from-top-1" : "text-xs text-muted-foreground")}
+    >
       {error || help}
     </p>
   );

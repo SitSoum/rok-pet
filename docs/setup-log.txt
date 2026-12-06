@@ -509,6 +509,26 @@ Checked: typecheck and lint. In the browser at 375 px (English and Khmer) and 12
 the post steps (resting, focused, filled and error states), the report sheet, sign-in.
 
 -----------------------------------------------------------------
+6 Dec 2026  18. Motion sample on the post form
+-----------------------------------------------------------------
+Commands: none (CSS keyframes in globals.css, the Web Animations API, tw-animate-css already installed)
+
+Changed, on the post form (lost and found) as a sample before the rest of the site:
+  Loading and progress: the step bars fill from the left (and empty going back); "Send" shows a
+    spinning icon while it sends.
+  State changes: "Next" stays pale until the step is complete, then turns orange (it still works
+    when pale and shows what is missing); a picked chip bounces once, only on the tap itself.
+  Navigation: the next step slides in from the right, the step before from the left; the open
+    bottom tab's icon fills in (bottom tabs show on every page).
+  Friendly errors: a failed "Next" scrolls to the first problem and shakes each wrong field; the
+    message fades in and goes as soon as that field changes. New text errors.type_required.
+  New lib/motion.ts (showProblems, pop). Nothing moves for people who turn motion off.
+
+Checked: typecheck and lint. In the browser at 375 px: pale and orange "Next", the "Pick Dog or Cat."
+message clearing, the step slides both ways, the bar fill, one bounce per tap, the filled map tab.
+Not checked live: the Send spinner (it would create a real post) and the reduced-motion setting.
+
+-----------------------------------------------------------------
 NEXT ENTRIES: copy this shape
 -----------------------------------------------------------------
 Date  number. What

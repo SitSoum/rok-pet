@@ -61,10 +61,11 @@ function Tab({ href, label, icon: Icon, active, badge = 0 }: { href: string; lab
       <Link
         href={href}
         aria-current={active ? "page" : undefined}
-        className={cn("flex h-16 flex-col items-center justify-center gap-0.5 text-xs", active ? "font-semibold text-primary" : "text-muted-foreground")}
+        className={cn("flex h-16 flex-col transition-colors active:opacity-70 items-center justify-center gap-0.5 text-xs", active ? "font-semibold text-primary" : "text-muted-foreground")}
       >
         <span className="relative">
-          <Icon className="size-6" />
+          {/* the open tab's icon fills in */}
+          <Icon weight={active ? "fill" : "regular"} className={cn("size-6 transition-transform duration-200 motion-reduce:transition-none", active && "motion-safe:scale-110")} />
           {badge > 0 && (
             <span className="absolute -right-2.5 -top-1.5 grid h-5 min-w-5 place-items-center rounded-full bg-lost px-1 text-[11px] font-bold text-white">
               {badge > 9 ? "9+" : badge}

@@ -1,5 +1,6 @@
 "use client";
 
+import { pop } from "@/lib/motion";
 import { cn } from "@/lib/utils";
 
 // =========================
@@ -41,9 +42,13 @@ export function Chip({ pressed, onClick, children }: { pressed: boolean; onClick
     <button
       type="button"
       aria-pressed={pressed}
-      onClick={onClick}
+      onClick={(e) => {
+        // picking (not un-picking) gives a small bounce
+        if (!pressed) pop(e.currentTarget);
+        onClick();
+      }}
       className={cn(
-        "h-11 rounded-full border px-4 text-sm transition-colors outline-none focus-visible:ring-3 focus-visible:ring-ring/50",
+        "h-11 rounded-full border px-4 text-sm transition-[color,background-color,border-color,scale] outline-none focus-visible:ring-3 focus-visible:ring-ring/50 active:scale-95 motion-reduce:transition-none",
         pressed ? "border-primary bg-primary font-semibold text-primary-foreground" : "border-border bg-card text-foreground hover:bg-secondary",
       )}
     >

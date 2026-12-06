@@ -37,6 +37,7 @@
     "photo_too_big": "That photo is over 8 MB. Pick a smaller one.",
     "photo_type": "Use a JPEG, PNG, WebP or HEIC photo.",
     "photo_unreadable": "We couldn't read that photo. Try another one.",
+    "type_required": "Pick Dog or Cat.",
     "photo_required": "Add at least one photo.",
     "bad_photo": "A photo didn't upload. Remove it and add it again.",
     "place_required": "Say where, in a few words.",
