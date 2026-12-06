@@ -52,10 +52,8 @@ export const isPublic = () =>
 // =========================
 // LIST
 // =========================
-export async function listPublic(f: ListFilters) {
-  const centre = f.lat != null && f.lng != null ? { lat: f.lat, lng: f.lng } : PHNOM_PENH;
-  const distance = sql<number>`ST_Distance(${posts.point}::geography, ${geog(centre.lat, centre.lng)})`;
-
+// Public posts that fit a search's filters (the list, and saved-search alerts)
+export function filterConditions(f: Partial<ListFilters>, centre: { lat: number; lng: number }): (SQL | undefined)[] {
   const where: (SQL | undefined)[] = [isPublic()];
   if (f.kind) where.push(eq(posts.kind, f.kind));
   if (f.petType) where.push(eq(posts.petType, f.petType));
@@ -70,7 +68,14 @@ export async function listPublic(f: ListFilters) {
     const like = `%${f.q.replace(/[%_]/g, '')}%`;
     where.push(or(ilike(posts.name, like), ilike(posts.breed, like), ilike(posts.placeText, like), ilike(posts.publicMarks, like)));
   }
+  return where;
+}
 
+export async function listPublic(f: ListFilters) {
+  const centre = f.lat != null && f.lng != null ? { lat: f.lat, lng: f.lng } : PHNOM_PENH;
+  const distance = sql<number>`ST_Distance(${posts.point}::geography, ${geog(centre.lat, centre.lng)})`;
+
+  const where = filterConditions(f, centre);
   const rows = await db
     .select({ ...cardColumns, distanceM: distance })
     .from(posts)

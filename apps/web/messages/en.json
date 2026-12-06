@@ -56,7 +56,8 @@
     "bad_phone": "That isn't a Cambodian phone number.",
     "answer_required": "Write your answer (3 letters or more).",
     "claim_not_finder": "Only the person who reported this pet can answer.",
-    "banned": "This account can't post right now."
+    "banned": "This account can't post right now.",
+    "too_many_saved": "You have 10 saved searches already. Delete one first."
   },
   "pet": {
     "dog": "Dog",

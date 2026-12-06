@@ -2,6 +2,7 @@ import { ensureQueue, getBoss, JOBS, type JobName } from '@rokpet/core/shared/qu
 import { embedPhotos } from './jobs/embedPhotos';
 import { expireClaims } from './jobs/expireClaims';
 import { findMatches } from './jobs/findMatches';
+import { sendAlerts } from './jobs/sendAlerts';
 import { sendEmail } from './jobs/sendEmail';
 
 // =========================
@@ -33,6 +34,8 @@ await run(JOBS.findMatches, findMatches);
 await run(JOBS.sendEmail, sendEmail);
 await run(JOBS.expireClaims, expireClaims);
 await boss.schedule(JOBS.expireClaims, '*/15 * * * *');
+await run(JOBS.sendAlerts, sendAlerts);
+await boss.schedule(JOBS.sendAlerts, '0 * * * *');
 console.log('[worker] ready');
 
 // =========================

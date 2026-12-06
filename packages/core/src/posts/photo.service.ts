@@ -10,13 +10,20 @@ import { PHOTO_MAX_BYTES } from '../shared/rules';
 const ALLOWED = ['image/jpeg', 'image/png', 'image/webp', 'image/heic', 'image/heif'];
 
 export async function savePhoto(file: File): Promise<{ key: string }> {
+  const webp = await preparePhoto(file);
+  const key = `photos/${crypto.randomUUID()}.webp`;
+  await (await storage()).put(key, webp, 'image/webp');
+  return { key };
+}
+
+// Steps 1 and 2 alone: a photo search uses the same clean photo, but never saves it
+export async function preparePhoto(file: File): Promise<Buffer> {
   if (file.size > PHOTO_MAX_BYTES) throw new AppError('photo_too_big', 413);
   if (!ALLOWED.includes(file.type)) throw new AppError('photo_type', 415);
 
   const sharp = (await import('sharp')).default;
-  let webp: Buffer;
   try {
-    webp = await sharp(Buffer.from(await file.arrayBuffer()))
+    return await sharp(Buffer.from(await file.arrayBuffer()))
       .rotate()
       .resize(1600, 1600, { fit: 'inside', withoutEnlargement: true })
       .webp({ quality: 80 })
@@ -24,8 +31,4 @@ export async function savePhoto(file: File): Promise<{ key: string }> {
   } catch {
     throw new AppError('photo_unreadable', 422);
   }
-
-  const key = `photos/${crypto.randomUUID()}.webp`;
-  await (await storage()).put(key, webp, 'image/webp');
-  return { key };
 }

@@ -14,3 +14,8 @@ export const MATCH_VERY_SIMILAR = 0.8; // shown as "Very similar"; the raw score
 export const MATCH_MAX_PER_POST = 10;
 export const MATCH_FOUND_BEFORE_LOST_DAYS = 2; // a found report a little before the "lost" time still counts
 export const MATCH_FOUND_AFTER_LOST_DAYS = 90;
+
+// Photo search: the closest posts first, a looser bar than matching (a person is looking)
+export const PHOTO_SEARCH_MIN_SCORE = 0.4;
+export const PHOTO_SEARCH_LIMIT = 20;
+export const SAVED_SEARCH_MAX_PER_EMAIL = 10;
