@@ -53,7 +53,7 @@
     "match_not_yours": "This match belongs to someone else's post.",
     "post_closed": "This post is closed.",
     "phone_not_linked": "Open the Rok Pet bot on Telegram and share your number first.",
-    "bad_phone": "That isn't a Cambodian phone number.",
+    "bad_phone": "Check the number and the country.",
     "answer_required": "Write your answer (3 letters or more).",
     "claim_not_finder": "Only the person who reported this pet can answer.",
     "banned": "This account can't post right now.",
@@ -295,7 +295,10 @@
     "verifiedBadge": "Verified",
     "continue": "Continue",
     "taken": "This number is already on another Rok Pet account.",
-    "notLinked": "We could not find your Telegram chat. Open the bot and share your number first."
+    "notLinked": "We could not find your Telegram chat. Open the bot and share your number first.",
+    "country": "Country",
+    "searchCountry": "Search country or code",
+    "noCountry": "No country found."
   },
   "me": {
     "title": "Me",

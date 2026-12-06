@@ -1,5 +1,5 @@
 import { findChatIdByPhone } from "@rokpet/core/accounts/telegramLink.repo";
-import { isKhPhone } from "@rokpet/core/accounts/phone";
+import { isPhone } from "@rokpet/core/accounts/phone";
 import { sendTelegramMessage } from "@rokpet/clients/telegram";
 import { saveDevMessage } from "@rokpet/clients/devOutbox";
 import { db, schema } from "@rokpet/db";
@@ -47,7 +47,7 @@ export const auth = betterAuth({
       otpLength: 6,
       expiresIn: 5 * 60, // codes work for 5 minutes
       allowedAttempts: 5, // 5 wrong tries, then a new code is needed
-      phoneNumberValidator: (phone) => isKhPhone(phone),
+      phoneNumberValidator: (phone) => isPhone(phone), // any country, stored as +<code><number>
       sendOTP: async ({ phoneNumber: phone, code }) => {
         // 0. development without a bot: the code goes to the outbox folder
         if (devTelegram) {

@@ -1,4 +1,4 @@
-import { formatKhPhone } from "@rokpet/core/accounts/phone";
+import { formatPhone } from "@rokpet/core/accounts/phone";
 import type { Viewer } from "@rokpet/core/shared/viewer";
 import { CircleCheck } from "lucide-react";
 import Link from "next/link";
@@ -22,7 +22,7 @@ export async function MeHeader({ viewer }: { viewer: Viewer }) {
           {viewer.phoneVerified && viewer.phoneNumber ? (
             <span className="mt-1.5 inline-flex h-7 items-center gap-1 rounded-full bg-card px-2.5 text-xs font-semibold text-found">
               <CircleCheck className="size-3.5" />
-              {t("phoneVerified")} {formatKhPhone(viewer.phoneNumber)}
+              {t("phoneVerified")} {formatPhone(viewer.phoneNumber)}
             </span>
           ) : (
             <Link href="/me/phone" className="mt-1.5 inline-flex h-8 items-center rounded-full bg-card px-3 text-xs font-semibold text-primary">

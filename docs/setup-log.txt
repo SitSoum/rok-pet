@@ -459,6 +459,33 @@ Checked: the Telegram step at 1280 x 800 shows the code; at 375 px it is hidden;
 
 
 -----------------------------------------------------------------
+6 Dec 2026  16. Phone numbers from any country, and a sample of the new look
+-----------------------------------------------------------------
+Commands:
+  packages/core:  bun add libphonenumber-js
+  apps/web:       bunx --bun shadcn@latest add popover command
+                  (asked to overwrite button.tsx; answered "n", so button, input, textarea and
+                  dialog stay as they were)
+  apps/web:       bun add @phosphor-icons/react
+Changes to generated files:
+  packages/core/package.json, apps/web/package.json, bun.lock   CHANGED by bun add / shadcn
+  apps/web/src/components/ui/popover.tsx, command.tsx, input-group.tsx   ADDED by shadcn
+  apps/web/src/components/ui/command.tsx   CHANGED: its icons are Phosphor (Check, MagnifyingGlass)
+
+Changed: accounts/phone.ts reads mobile numbers from every country (libphonenumber-js), Cambodia
+by default; stored as +E.164; Cambodian numbers show the local way, others the international way.
+formatKhPhone/maskKhPhone renamed formatPhone/maskPhone. The Telegram bot takes any country.
+New components/form/PhoneField.tsx: one outlined box with a searchable country list and a label
+that slides up into the border. Country names are made on the server (lib/countries.ts), since
+some browsers have no Khmer country names.
+New look, on the Verify phone page only for now: Quicksand and Kantumruy Pro (next/font/google,
+the "font-new-look" utility in globals.css) and Phosphor icons.
+
+Checked: 10 phone tests; typecheck of core, web and worker; lint. In the browser at 375 px and
+1280 x 800, English and Khmer: Khmer names and Khmer search, "thai" finds Thailand only, "+33"
+finds France, a French number reached the Telegram step.
+
+-----------------------------------------------------------------
 NEXT ENTRIES: copy this shape
 -----------------------------------------------------------------
 Date  number. What

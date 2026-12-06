@@ -15,11 +15,12 @@
     "@types/bun": "latest"
   },
   "dependencies": {
+    "@rokpet/clients": "workspace:*",
     "@rokpet/db": "workspace:*",
     "drizzle-orm": "^0.44",
+    "libphonenumber-js": "^1.13.18",
     "pg-boss": "^10",
     "sharp": "^0.35.6",
-    "zod": "^4",
-    "@rokpet/clients": "workspace:*"
+    "zod": "^4"
   }
 }

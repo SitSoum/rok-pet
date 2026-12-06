@@ -1,6 +1,6 @@
 import { photoUrl } from '@rokpet/clients/storage';
 import { findContact } from '../accounts/user.repo';
-import { formatKhPhone } from '../accounts/phone';
+import { formatPhone } from '../accounts/phone';
 import { petNameFor, queueEmail, type Locale } from '../alerts/emails';
 import { ensureMatch, findMatch, findMatchByPair } from '../matching/match.repo';
 import { findPost, listByOwner, listCardsByIds, updatePost } from '../posts/post.repo';
@@ -18,7 +18,7 @@ const isOpen = (p: { status: string; hiddenAt: Date | null }) => !p.hiddenAt && 
 
 // Phone numbers leave the server only after a "yes" (FR-16)
 const person = (c: { name: string; phone: string | null } | null): Person | null =>
-  c?.phone ? { name: c.name, phone: c.phone, phoneText: formatKhPhone(c.phone) } : null;
+  c?.phone ? { name: c.name, phone: c.phone, phoneText: formatPhone(c.phone) } : null;
 
 // =========================
 // SEND A CLAIM (OWNER)

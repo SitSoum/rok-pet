@@ -12,12 +12,14 @@
     "typecheck": "next typegen && tsc --noEmit"
   },
   "dependencies": {
+    "@phosphor-icons/react": "^2.1.10",
     "@rokpet/clients": "workspace:*",
     "@rokpet/core": "workspace:*",
     "@rokpet/db": "workspace:*",
     "@tanstack/react-query": "^5",
     "better-auth": "^1.7.29",
     "class-variance-authority": "^0.7.1",
+    "cmdk": "^1.1.1",
     "cn": "^0.5.2",
     "input-otp": "^1.5.0",
     "lucide-react": "^1.88.0",

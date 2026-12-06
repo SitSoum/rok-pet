@@ -1,5 +1,5 @@
 import { photoUrl } from '@rokpet/clients/storage';
-import { maskKhPhone } from '../accounts/phone';
+import { maskPhone } from '../accounts/phone';
 
 // What leaves the server. The secret mark, guest email and finish token never do.
 
@@ -73,4 +73,4 @@ export function toCard(row: CardRow): PostCard {
 }
 
 // Staff see "012 *** 678" until they press Show
-export const maskedPhone = (phone: string | null) => (phone ? maskKhPhone(phone) : null);
+export const maskedPhone = (phone: string | null) => (phone ? maskPhone(phone) : null);

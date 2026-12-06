@@ -1,5 +1,5 @@
 // (public)/posts/[id]/poster/page.tsx
-import { formatKhPhone } from "@rokpet/core/accounts/phone";
+import { formatPhone } from "@rokpet/core/accounts/phone";
 import { getPostDetail } from "@rokpet/core/posts/post.service";
 import { appUrl } from "@rokpet/core/shared/viewer";
 import { notFound } from "next/navigation";
@@ -20,7 +20,7 @@ export default async function PosterPage({ params }: PageProps<"/posts/[id]/post
   const qrSvg = await QRCode.toString(appUrl(`/posts/${id}`), { type: "svg", margin: 0, errorCorrectionLevel: "M" });
 
   // Only the owner, with a checked number, can put a phone number on the poster
-  const phone = post.isOwner && viewer?.phoneVerified && viewer.phoneNumber ? formatKhPhone(viewer.phoneNumber) : null;
+  const phone = post.isOwner && viewer?.phoneVerified && viewer.phoneNumber ? formatPhone(viewer.phoneNumber) : null;
 
   return (
     <MobilePage className="print:bg-white">

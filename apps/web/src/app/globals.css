@@ -106,3 +106,8 @@
     @apply font-sans;
     }
 }
+
+/* New look sample (phone check page only, until it is approved for every page) */
+@utility font-new-look {
+  font-family: var(--font-quicksand), var(--font-kantumruy), sans-serif;
+}

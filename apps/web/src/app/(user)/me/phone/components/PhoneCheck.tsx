@@ -1,16 +1,16 @@
 "use client";
 
-import { formatKhPhone, normalizeKhPhone } from "@rokpet/core/accounts/phone";
-import { CircleCheck, Send } from "lucide-react";
+import { CheckCircle, PaperPlaneTilt } from "@phosphor-icons/react";
+import { DEFAULT_COUNTRY, formatPhone, normalizePhone, type CountryCode } from "@rokpet/core/accounts/phone";
 import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
 import { QRCodeSVG } from "qrcode.react";
 import { useEffect, useState } from "react";
 import { BottomBar } from "@/components/feedback/BottomBar";
 import { Note } from "@/components/feedback/Note";
-import { Field, bigInput } from "@/components/form/Field";
+import { PhoneField } from "@/components/form/PhoneField";
+import type { CountryOption } from "@/lib/countries";
 import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
 import { InputOTP, InputOTPGroup, InputOTPSlot } from "@/components/ui/input-otp";
 import { api } from "@/lib/api";
 import { authClient } from "@/lib/auth-client";
@@ -22,17 +22,28 @@ const RESEND_SECONDS = 45;
 // PHONE CHECK
 // =========================
 // 1. type the number  2. (first time) open the bot and share the contact  3. type the 6-digit code
-export function PhoneCheck({ backTo, verifiedPhone, botName }: { backTo: string; verifiedPhone: string | null; botName: string }) {
+export function PhoneCheck({
+  backTo,
+  verifiedPhone,
+  botName,
+  countries,
+}: {
+  backTo: string;
+  verifiedPhone: string | null;
+  botName: string;
+  countries: CountryOption[];
+}) {
   const t = useTranslations("phone");
   const tErr = useTranslations("errors");
   const router = useRouter();
   const [step, setStep] = useState<Step>(verifiedPhone ? "done" : "number");
   const [raw, setRaw] = useState("");
+  const [country, setCountry] = useState<CountryCode>(DEFAULT_COUNTRY);
   const [code, setCode] = useState("");
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
   const [wait, setWait] = useState(0);
-  const phone = normalizeKhPhone(raw);
+  const phone = normalizePhone(raw, country);
   const botLink = `https://t.me/${botName}?start=link`;
 
   useEffect(() => {
@@ -88,19 +99,19 @@ export function PhoneCheck({ backTo, verifiedPhone, botName }: { backTo: string;
         {/* NUMBER */}
         {step === "number" && (
           <>
-            <Field id="phone" label={t("yourPhone")} error={error} help={t("why")}>
-              <Input
-                id="phone"
-                type="tel"
-                inputMode="tel"
-                autoComplete="tel"
-                placeholder="012 345 678"
-                value={raw}
-                onChange={(e) => setRaw(e.target.value)}
-                aria-invalid={!!error || undefined}
-                className={bigInput}
-              />
-            </Field>
+            <PhoneField
+              label={t("yourPhone")}
+              value={raw}
+              onChange={(v) => {
+                setRaw(v);
+                setError("");
+              }}
+              country={country}
+              onCountryChange={setCountry}
+              countries={countries}
+              error={error}
+              help={t("why")}
+            />
           </>
         )}
 
@@ -110,7 +121,7 @@ export function PhoneCheck({ backTo, verifiedPhone, botName }: { backTo: string;
             <h2 className="font-semibold">{t("openTelegramTitle")}</h2>
             <Button asChild size="cta" className="bg-[#1d74b8] hover:bg-[#1d74b8]/90">
               <a href={botLink} target="_blank" rel="noreferrer">
-                <Send />
+                <PaperPlaneTilt weight="fill" />
                 {t("openTelegram")}
               </a>
             </Button>
@@ -131,7 +142,7 @@ export function PhoneCheck({ backTo, verifiedPhone, botName }: { backTo: string;
         {step === "code" && phone && (
           <div className="space-y-4 text-center">
             <h2 className="font-semibold">{t("enterCode")}</h2>
-            <p className="text-sm text-muted-foreground">{t("sentTo", { phone: formatKhPhone(phone) })}</p>
+            <p className="text-sm text-muted-foreground">{t("sentTo", { phone: formatPhone(phone) })}</p>
             <div className="flex justify-center">
               <InputOTP
                 maxLength={6}
@@ -170,7 +181,7 @@ export function PhoneCheck({ backTo, verifiedPhone, botName }: { backTo: string;
         {/* DONE */}
         {step === "done" && (
           <div className="flex items-start gap-3 rounded-lg bg-found px-4 py-3 text-white">
-            <CircleCheck className="mt-0.5 size-5 shrink-0" />
+            <CheckCircle weight="fill" className="mt-0.5 size-5 shrink-0" />
             <p className="text-sm font-medium">
               {t("verified")}
               {verifiedPhone && <span className="block opacity-90">{verifiedPhone}</span>}

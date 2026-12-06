@@ -1,7 +1,7 @@
 import { photoUrl } from '@rokpet/clients/storage';
 import { db, schema } from '@rokpet/db';
 import { and, eq } from 'drizzle-orm';
-import { formatKhPhone, maskKhPhone } from '../accounts/phone';
+import { formatPhone, maskPhone } from '../accounts/phone';
 import { toCard, type PostCard } from '../posts/post.view';
 import { AppError, forbidden, notFound } from '../shared/errors';
 import { isStaff, type Viewer } from '../shared/viewer';
@@ -128,7 +128,7 @@ const toStaffUser = (u: NonNullable<Awaited<ReturnType<typeof adminFindUser>>>):
   name: u.name,
   email: u.email,
   role: u.role ?? 'user',
-  maskedPhone: u.phone && u.phoneVerified ? maskKhPhone(u.phone) : null,
+  maskedPhone: u.phone && u.phoneVerified ? maskPhone(u.phone) : null,
   banned: !!u.banned,
   banReason: u.banReason,
   createdAt: u.createdAt.toISOString(),
@@ -244,7 +244,7 @@ export async function showPhone(viewer: Viewer | null, id: string): Promise<stri
   if (!target) throw notFound();
   if (!target.phone || !target.phoneVerified) throw new AppError('no_phone', 404);
   await logged(staff, ACTIONS.showPhone, { type: 'user', id }, null, async () => {});
-  return formatKhPhone(target.phone);
+  return formatPhone(target.phone);
 }
 
 // =========================

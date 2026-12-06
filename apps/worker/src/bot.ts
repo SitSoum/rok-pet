@@ -1,5 +1,5 @@
 import { saveTelegramLink } from '@rokpet/core/accounts/telegramLink.repo';
-import { normalizeKhPhone } from '@rokpet/core/accounts/phone';
+import { normalizePhone } from '@rokpet/core/accounts/phone';
 import { Bot, Keyboard } from 'grammy';
 
 // =========================
@@ -20,8 +20,8 @@ const say = {
   notYours:
     'Please share your own number with the button below, not someone else\'s contact.\n\n' +
     'សូមចែករំលែកលេខរបស់អ្នកផ្ទាល់ ដោយប្រើប៊ូតុងខាងក្រោម មិនមែនលេខរបស់អ្នកដទៃទេ។',
-  notKh:
-    'Rok Pet works with Cambodian phone numbers only.\n\n' + 'Rok Pet ប្រើបានតែលេខទូរស័ព្ទកម្ពុជាប៉ុណ្ណោះ។',
+  unreadable:
+    'We could not read this phone number. Please try again.\n\n' + 'យើងមិនអាចអានលេខទូរស័ព្ទនេះបានទេ។ សូមព្យាយាមម្តងទៀត។',
   linked:
     'Done. Go back to Rok Pet and tap "I shared my number". Your code will arrive here.\n\n' +
     'រួចរាល់។ ត្រឡប់ទៅ Rok Pet វិញ ហើយចុច "ខ្ញុំបានចែករំលែកលេខរួចហើយ"។ លេខកូដនឹងមកដល់ទីនេះ។',
@@ -43,10 +43,10 @@ export function startBot(token: string): Bot {
       await ctx.reply(say.notYours, { reply_markup: shareKeyboard });
       return;
     }
-    // 2. Telegram sends "85512345678" or "+85512345678"
-    const phone = normalizeKhPhone(contact.phone_number.startsWith('+') ? contact.phone_number : `+${contact.phone_number}`);
+    // 2. Telegram sends the full number, with or without "+"; any country is fine
+    const phone = normalizePhone(contact.phone_number.startsWith('+') ? contact.phone_number : `+${contact.phone_number}`);
     if (!phone) {
-      await ctx.reply(say.notKh, { reply_markup: { remove_keyboard: true } });
+      await ctx.reply(say.unreadable, { reply_markup: { remove_keyboard: true } });
       return;
     }
     // 3. remember the chat for this number
