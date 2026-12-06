@@ -1,5 +1,5 @@
 import type { ListFilters } from "@rokpet/core/posts/post.rules";
-import { ChevronLeft } from "lucide-react";
+import { CaretLeft } from "@phosphor-icons/react/ssr";
 import Link from "next/link";
 import { getTranslations } from "next-intl/server";
 import { LinkTabs } from "@/components/pets/LinkTabs";
@@ -14,7 +14,7 @@ export async function SearchHeader({ filters }: { filters: ListFilters }) {
       {/* SEARCH */}
       <div className="flex items-center gap-1 bg-primary px-2 pb-3 pt-[max(0.75rem,env(safe-area-inset-top))]">
         <Link href="/" aria-label={t("common.back")} className="grid size-11 shrink-0 place-items-center rounded-full text-primary-foreground hover:bg-white/10">
-          <ChevronLeft className="size-6" />
+          <CaretLeft className="size-6" />
         </Link>
         <div className="flex-1">
           <SearchBox defaultValue={filters.q} />

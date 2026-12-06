@@ -1,6 +1,6 @@
 "use client";
 
-import { Bell, House, Map, Plus, User } from "lucide-react";
+import { Bell, House, MapTrifold, Plus, User } from "@phosphor-icons/react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useTranslations } from "next-intl";
@@ -24,7 +24,7 @@ export function BottomTabs() {
 
   const tabs = [
     { href: "/", label: t("home"), icon: House, active: path === "/" || path.startsWith("/search") },
-    { href: "/map", label: t("map"), icon: Map, active: path.startsWith("/map") },
+    { href: "/map", label: t("map"), icon: MapTrifold, active: path.startsWith("/map") },
     { href: "/alerts", label: t("alerts"), icon: Bell, active: path.startsWith("/alerts"), badge: data?.count ?? 0 },
     { href: "/me", label: t("me"), icon: User, active: path.startsWith("/me") },
   ];

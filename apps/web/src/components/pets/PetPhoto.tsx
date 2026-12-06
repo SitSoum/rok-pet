@@ -1,4 +1,4 @@
-import { Cat, Dog } from "lucide-react";
+import { Cat, Dog } from "@phosphor-icons/react/ssr";
 import { cn } from "@/lib/utils";
 
 // =========================
@@ -27,7 +27,7 @@ export function PetPhoto({
         <img src={src} alt={alt} loading="lazy" className="size-full object-cover" />
       ) : (
         <div className="grid size-full place-items-center text-muted-foreground" role="img" aria-label={alt}>
-          <Icon className="size-1/3" strokeWidth={1.5} />
+          <Icon className="size-1/3" weight="light" />
         </div>
       )}
       {children}

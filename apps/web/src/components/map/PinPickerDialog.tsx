@@ -1,7 +1,7 @@
 "use client";
 
 import { formatDistance, PHNOM_PENH, type LatLng } from "@rokpet/core/shared/geo";
-import { ChevronLeft, MapPin, Search } from "lucide-react";
+import { CaretLeft, MagnifyingGlass, MapPin } from "@phosphor-icons/react";
 import { useTranslations } from "next-intl";
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
@@ -40,10 +40,10 @@ export function PinPickerDialog({
         {/* SEARCH */}
         <div className="relative flex items-center gap-1 bg-card px-2 py-2">
           <button type="button" onClick={() => onOpenChange(false)} aria-label="Back" className="grid size-11 place-items-center">
-            <ChevronLeft className="size-6" />
+            <CaretLeft className="size-6" />
           </button>
           <div className="flex h-11 flex-1 items-center gap-2 rounded-full bg-muted px-3">
-            <Search className="size-4 text-muted-foreground" />
+            <MagnifyingGlass className="size-4 text-muted-foreground" />
             <input value={q} onChange={(e) => setQ(e.target.value)} placeholder={t("searchPlace")} aria-label={t("searchPlace")} className="h-full min-w-0 flex-1 bg-transparent text-base outline-none" />
           </div>
           {results.data && results.data.length > 0 && q.length >= 2 && (
@@ -70,7 +70,7 @@ export function PinPickerDialog({
         {/* MAP */}
         <MapView center={center} zoom={16} onMoveEnd={setCenter} className="flex-1">
           <span className="pointer-events-none absolute left-1/2 top-4 z-10 -translate-x-1/2 rounded-full bg-foreground/85 px-3 py-1.5 text-xs text-background">{t("moveMap")}</span>
-          <MapPin className="pointer-events-none absolute left-1/2 top-1/2 z-10 size-10 -translate-x-1/2 -translate-y-full fill-brand text-white drop-shadow" strokeWidth={1.5} />
+          <MapPin className="pointer-events-none absolute left-1/2 top-1/2 z-10 size-10 -translate-x-1/2 -translate-y-full text-brand drop-shadow" weight="fill" />
         </MapView>
 
         {/* RESULT */}

@@ -4,8 +4,7 @@ import { PET_NOW } from "@rokpet/core/posts/post.rules";
 import { useTranslations } from "next-intl";
 import { ChipGroup } from "@/components/form/ChipGroup";
 import { ColourPicker } from "@/components/form/ColourPicker";
-import { Field, bigInput } from "@/components/form/Field";
-import { Input } from "@/components/ui/input";
+import { TextField } from "@/components/form/TextField";
 import type { Draft } from "@/stores/postDraft";
 
 // Step 2: mostly taps. Lost adds name, breed, a secret mark and an optional reward.
@@ -18,12 +17,8 @@ export function StepAbout({ kind, draft, set, errors }: { kind: "lost" | "found"
       {/* NAME AND BREED */}
       {lost && (
         <div className="grid grid-cols-2 gap-3">
-          <Field id="name" label={t("form.name")} error={errors.name}>
-            <Input id="name" value={draft.name} maxLength={40} onChange={(e) => set({ name: e.target.value })} className={bigInput} />
-          </Field>
-          <Field id="breed" label={t("form.breed")} error={errors.breed}>
-            <Input id="breed" value={draft.breed} maxLength={60} onChange={(e) => set({ breed: e.target.value })} className={bigInput} />
-          </Field>
+          <TextField id="name" label={t("form.name")} error={errors.name} value={draft.name} maxLength={40} onChange={(e) => set({ name: e.target.value })} />
+          <TextField id="breed" label={t("form.breed")} error={errors.breed} value={draft.breed} maxLength={60} onChange={(e) => set({ breed: e.target.value })} />
         </div>
       )}
 
@@ -53,15 +48,11 @@ export function StepAbout({ kind, draft, set, errors }: { kind: "lost" | "found"
       <ColourPicker label={t("form.colour")} value={draft.colours} onChange={(colours) => set({ colours })} />
 
       {/* MARKS */}
-      <Field id="marks" label={t("form.marks")} error={errors.publicMarks}>
-        <Input id="marks" value={draft.publicMarks} maxLength={200} placeholder={t("form.marksHint")} onChange={(e) => set({ publicMarks: e.target.value })} className={bigInput} />
-      </Field>
+      <TextField id="marks" label={t("form.marks")} error={errors.publicMarks} value={draft.publicMarks} maxLength={200} placeholder={t("form.marksHint")} onChange={(e) => set({ publicMarks: e.target.value })} />
 
       {/* SECRET MARK (lost) */}
       {lost && (
-        <Field id="secret" label={t("form.secret")} help={t("form.secretHelp")} error={errors.secretMark}>
-          <Input id="secret" value={draft.secretMark} maxLength={200} placeholder={t("form.secretHint")} onChange={(e) => set({ secretMark: e.target.value })} className={`${bigInput} border-primary`} />
-        </Field>
+        <TextField id="secret" label={t("form.secret")} help={t("form.secretHelp")} error={errors.secretMark} value={draft.secretMark} maxLength={200} placeholder={t("form.secretHint")} onChange={(e) => set({ secretMark: e.target.value })} />
       )}
 
       {/* PET NOW (found) */}
@@ -71,12 +62,16 @@ export function StepAbout({ kind, draft, set, errors }: { kind: "lost" | "found"
 
       {/* REWARD (lost, optional, small) */}
       {lost && (
-        <Field id="reward" label={`${t("form.reward")} (${t("common.optional")})`} help={t("form.rewardHelp")} error={errors.rewardUsd}>
-          <div className="relative">
-            <span className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground">$</span>
-            <Input id="reward" inputMode="numeric" value={draft.rewardUsd} onChange={(e) => set({ rewardUsd: e.target.value.replace(/\D/g, "").slice(0, 5) })} className={`${bigInput} pl-7`} />
-          </div>
-        </Field>
+        <TextField
+          id="reward"
+          label={`${t("form.reward")} (${t("common.optional")})`}
+          help={t("form.rewardHelp")}
+          error={errors.rewardUsd}
+          prefix="$"
+          inputMode="numeric"
+          value={draft.rewardUsd}
+          onChange={(e) => set({ rewardUsd: e.target.value.replace(/\D/g, "").slice(0, 5) })}
+        />
       )}
     </div>
   );

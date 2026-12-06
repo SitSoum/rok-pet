@@ -1,7 +1,7 @@
 "use client";
 
 import type { PostDetail } from "@rokpet/core/posts/post.view";
-import { ChevronLeft } from "lucide-react";
+import { CaretLeft } from "@phosphor-icons/react";
 import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
 import { useState } from "react";
@@ -36,7 +36,7 @@ export function PostGallery({ post }: { post: PostDetail }) {
         aria-label={t("common.back")}
         className="absolute left-3 top-[max(0.75rem,env(safe-area-inset-top))] grid size-11 place-items-center rounded-full bg-black/45 text-white"
       >
-        <ChevronLeft className="size-6" />
+        <CaretLeft className="size-6" />
       </button>
 
       <KindBadge kind={post.kind} className="absolute right-3 top-[max(1.25rem,env(safe-area-inset-top))]" />

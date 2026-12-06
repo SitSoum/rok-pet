@@ -1,6 +1,6 @@
 "use client";
 
-import { ClipboardList, Flag, Landmark, LayoutDashboard, PawPrint, ScrollText, ShieldQuestion, Users } from "lucide-react";
+import { Bank, ClipboardText, Flag, PawPrint, Scroll, ShieldWarning, SquaresFour, Users } from "@phosphor-icons/react";
 import Link from "next/link";
 import { usePathname, useSearchParams } from "next/navigation";
 import { cn } from "@/lib/utils";
@@ -13,14 +13,14 @@ export function AdminNav({ openReports, unchecked }: { openReports: number; unch
   const path = usePathname();
   const params = useSearchParams();
   const items = [
-    { href: "/admin", label: "Overview", icon: LayoutDashboard, active: path === "/admin" },
+    { href: "/admin", label: "Overview", icon: SquaresFour, active: path === "/admin" },
     { href: "/admin/reports", label: "Reports", icon: Flag, active: path.startsWith("/admin/reports"), count: openReports },
-    { href: "/admin/posts?state=unchecked", label: "Not checked", icon: ShieldQuestion, active: path === "/admin/posts" && params.get("state") === "unchecked", count: unchecked },
+    { href: "/admin/posts?state=unchecked", label: "Not checked", icon: ShieldWarning, active: path === "/admin/posts" && params.get("state") === "unchecked", count: unchecked },
     { href: "/admin/posts", label: "Posts", icon: PawPrint, active: path.startsWith("/admin/posts") && params.get("state") !== "unchecked" },
     { href: "/admin/users", label: "Users", icon: Users, active: path.startsWith("/admin/users") },
-    { href: "/admin/claims", label: "Claims", icon: ClipboardList, active: path.startsWith("/admin/claims") },
-    { href: "/admin/landmarks", label: "Landmarks", icon: Landmark, active: path.startsWith("/admin/landmarks") },
-    { href: "/admin/log", label: "Audit log", icon: ScrollText, active: path.startsWith("/admin/log") },
+    { href: "/admin/claims", label: "Claims", icon: ClipboardText, active: path.startsWith("/admin/claims") },
+    { href: "/admin/landmarks", label: "Landmarks", icon: Bank, active: path.startsWith("/admin/landmarks") },
+    { href: "/admin/log", label: "Audit log", icon: Scroll, active: path.startsWith("/admin/log") },
   ];
 
   return (

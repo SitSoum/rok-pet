@@ -1,7 +1,7 @@
 "use client";
 
 import { MAX_PHOTOS } from "@rokpet/core/shared/rules";
-import { Camera, Loader2, Plus, X } from "lucide-react";
+import { Camera, Plus, SpinnerGap, X } from "@phosphor-icons/react";
 import { useTranslations } from "next-intl";
 import { useEffect, useRef, useState } from "react";
 import { toast } from "sonner";
@@ -83,7 +83,7 @@ export function PhotoPicker({
         {Array.from({ length: uploading }, (_, i) => (
           <li key={`u${i}`} className="grid aspect-square place-items-center rounded-lg bg-muted text-xs text-muted-foreground">
             <span className="flex flex-col items-center gap-1">
-              <Loader2 className="size-5 animate-spin" />
+              <SpinnerGap className="size-5 animate-spin" />
               {t("uploading")}
             </span>
           </li>

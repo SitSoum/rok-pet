@@ -1,7 +1,7 @@
 "use client";
 
 import { COLOUR_HEX, COLOURS, type Colour } from "@rokpet/core/posts/post.rules";
-import { Check } from "lucide-react";
+import { Check } from "@phosphor-icons/react";
 import { useTranslations } from "next-intl";
 import { cn } from "@/lib/utils";
 

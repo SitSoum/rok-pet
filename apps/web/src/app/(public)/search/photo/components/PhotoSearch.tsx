@@ -1,7 +1,7 @@
 "use client";
 
 import type { PhotoSearch as Result } from "@rokpet/core/search/photoSearch.service";
-import { Camera, Check, ImageUp, Loader2 } from "lucide-react";
+import { Camera, Check, SpinnerGap, UploadSimple } from "@phosphor-icons/react";
 import Link from "next/link";
 import { useTranslations } from "next-intl";
 import { useRef, useState } from "react";
@@ -66,7 +66,7 @@ export function PhotoSearch({ signedIn }: { signedIn: boolean }) {
               {t("take")}
             </Button>
             <Button size="cta" variant="brandOutline" onClick={() => gallery.current?.click()}>
-              <ImageUp className="size-5" />
+              <UploadSimple className="size-5" />
               {t("choose")}
             </Button>
           </div>
@@ -94,7 +94,7 @@ export function PhotoSearch({ signedIn }: { signedIn: boolean }) {
             <p className="text-sm font-semibold">{busy ? t("searching") : result && result.results.length > 0 ? t("resultsTitle") : t("yourPhoto")}</p>
             {result && result.results.length > 0 && <p className="text-xs text-muted-foreground">{t("compared")}</p>}
           </div>
-          {busy && <Loader2 className="size-5 animate-spin text-muted-foreground" />}
+          {busy && <SpinnerGap className="size-5 animate-spin text-muted-foreground" />}
         </section>
       )}
 

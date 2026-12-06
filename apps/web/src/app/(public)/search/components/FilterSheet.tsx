@@ -1,7 +1,7 @@
 "use client";
 
 import { type Colour, type ListFilters } from "@rokpet/core/posts/post.rules";
-import { SlidersHorizontal } from "lucide-react";
+import { SlidersHorizontal } from "@phosphor-icons/react";
 import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
 import { useState } from "react";

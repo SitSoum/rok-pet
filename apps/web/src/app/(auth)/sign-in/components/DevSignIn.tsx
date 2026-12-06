@@ -2,7 +2,7 @@
 
 import { useRouter } from "next/navigation";
 import { useState } from "react";
-import { Input } from "@/components/ui/input";
+import { TextField } from "@/components/form/TextField";
 import { Button } from "@/components/ui/button";
 import { authClient } from "@/lib/auth-client";
 
@@ -31,8 +31,8 @@ export function DevSignIn({ backTo }: { backTo: string }) {
   return (
     <section className="mt-8 space-y-2 rounded-xl border border-dashed border-input p-4">
       <p className="text-xs font-semibold uppercase text-muted-foreground">Developer sign-in (local only)</p>
-      <Input type="email" placeholder="tester@rokpet.test" value={email} onChange={(e) => setEmail(e.target.value)} className="h-11" />
-      <Input type="password" placeholder="Password (8+)" value={password} onChange={(e) => setPassword(e.target.value)} className="h-11" />
+      <TextField id="dev-email" label="Email" type="email" placeholder="tester@rokpet.test" value={email} onChange={(e) => setEmail(e.target.value)} />
+      <TextField id="dev-password" label="Password (8+)" type="password" value={password} onChange={(e) => setPassword(e.target.value)} />
       <div className="grid grid-cols-2 gap-2">
         <Button variant="outline" className="h-11" onClick={() => go("in")}>
           Sign in

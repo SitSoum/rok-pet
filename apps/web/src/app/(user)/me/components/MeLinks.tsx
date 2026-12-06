@@ -1,4 +1,4 @@
-import { ChevronRight } from "lucide-react";
+import { CaretRight } from "@phosphor-icons/react/ssr";
 import Link from "next/link";
 import { getTranslations } from "next-intl/server";
 import { LanguageSwitch } from "@/components/layout/LanguageSwitch";
@@ -23,7 +23,7 @@ export async function MeLinks({ openPosts, staff }: { openPosts: number; staff: 
               {r.label}
               <span className="flex items-center gap-1 text-secondary-foreground">
                 {r.value}
-                <ChevronRight className="size-4 text-muted-foreground" />
+                <CaretRight className="size-4 text-muted-foreground" />
               </span>
             </Link>
           </li>

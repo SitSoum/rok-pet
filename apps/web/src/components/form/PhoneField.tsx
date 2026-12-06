@@ -80,7 +80,7 @@ export function PhoneField({
                 <CaretDown className={cn("size-4 text-muted-foreground transition-transform", open && "rotate-180")} />
               </button>
             </PopoverTrigger>
-            <PopoverContent align="start" sideOffset={6} className="font-new-look w-[min(20rem,calc(100vw-2rem))] p-0">
+            <PopoverContent align="start" sideOffset={6} className="w-[min(20rem,calc(100vw-2rem))] p-0">
               <Command filter={matchCountry}>
                 <CommandInput placeholder={t("searchCountry")} className="h-10 text-base" />
                 <CommandList className="max-h-72">
@@ -131,9 +131,9 @@ export function PhoneField({
         {/* LABEL: inside the box at rest, on the border when in use */}
         <label
           htmlFor={id}
-          style={{ transform: floated ? `translate(${10 - restLeft}px, calc(-50% - 1.75rem)) scale(0.8)` : "translate(0, -50%)", left: restLeft }}
+          style={{ transform: floated ? `translate(${8 - restLeft}px, calc(-50% - 1.75rem)) scale(0.8)` : "translate(0, -50%)", left: restLeft }}
           className={cn(
-            "pointer-events-none absolute top-1/2 origin-left bg-card px-1 text-base whitespace-nowrap transition-[transform,color] duration-200 ease-out motion-reduce:transition-none",
+            "pointer-events-none absolute top-1/2 origin-left bg-notch px-1 text-base whitespace-nowrap transition-[transform,color] duration-200 ease-out motion-reduce:transition-none",
             error ? "text-destructive" : floated && (focused || open) ? "text-primary" : "text-muted-foreground",
           )}
         >

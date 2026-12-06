@@ -1,7 +1,7 @@
 "use client";
 
 import type { SavedSearchView } from "@rokpet/core/alerts/savedSearch.service";
-import { Trash2 } from "lucide-react";
+import { Trash } from "@phosphor-icons/react";
 import { useRouter } from "next/navigation";
 import { useFormatter, useTranslations } from "next-intl";
 import { useState } from "react";
@@ -52,7 +52,7 @@ export function SavedRow({ search }: { search: SavedSearchView }) {
         {on && <span className="block">{t("saved.activeUntil", { date: day(search.activeUntil) })}</span>}
       </p>
       <button type="button" onClick={remove} className="flex min-h-11 items-center gap-1.5 text-sm text-muted-foreground">
-        <Trash2 className="size-4" />
+        <Trash className="size-4" />
         {t("saved.delete")}
       </button>
     </article>

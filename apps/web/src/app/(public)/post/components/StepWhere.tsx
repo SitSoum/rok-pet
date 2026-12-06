@@ -1,10 +1,9 @@
 "use client";
 
 import { useTranslations } from "next-intl";
-import { Field, bigInput } from "@/components/form/Field";
+import { TextField } from "@/components/form/TextField";
 import { TimeField } from "@/components/form/TimeField";
 import { PlacePicker } from "@/components/map/PlacePicker";
-import { Input } from "@/components/ui/input";
 import { Note } from "@/components/feedback/Note";
 import type { Draft } from "@/stores/postDraft";
 
@@ -24,16 +23,12 @@ export function StepWhere({ kind, draft, set, errors, signedIn }: { kind: "lost"
       />
 
       {/* WHEN */}
-      <Field id="seenAt" label={t("when")} error={errors.seenAt}>
-        <TimeField id="seenAt" value={new Date(draft.seenAt)} onChange={(d) => set({ seenAt: d.toISOString() })} invalid={!!errors.seenAt} />
-      </Field>
+      <TimeField id="seenAt" label={t("when")} error={errors.seenAt} value={new Date(draft.seenAt)} onChange={(d) => set({ seenAt: d.toISOString() })} />
 
       {/* GUEST EMAIL (found, not signed in) */}
       {kind === "found" && !signedIn && (
         <>
-          <Field id="guestEmail" label={t("guestEmail")} error={errors.guestEmail}>
-            <Input id="guestEmail" type="email" autoComplete="email" inputMode="email" value={draft.guestEmail} onChange={(e) => set({ guestEmail: e.target.value.trim() })} className={bigInput} />
-          </Field>
+          <TextField id="guestEmail" label={t("guestEmail")} error={errors.guestEmail} type="email" autoComplete="email" inputMode="email" value={draft.guestEmail} onChange={(e) => set({ guestEmail: e.target.value.trim() })} />
           <Note>{t("guestEmailHelp")}</Note>
         </>
       )}

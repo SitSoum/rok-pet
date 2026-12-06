@@ -1,6 +1,6 @@
 import type { ListFilters } from "@rokpet/core/posts/post.rules";
 import type { PostCard } from "@rokpet/core/posts/post.view";
-import { SlidersHorizontal } from "lucide-react";
+import { SlidersHorizontal } from "@phosphor-icons/react/ssr";
 import Link from "next/link";
 import { getTranslations } from "next-intl/server";
 import { Button } from "@/components/ui/button";

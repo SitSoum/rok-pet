@@ -1,7 +1,7 @@
 "use client";
 
 import type { PostCard } from "@rokpet/core/posts/post.view";
-import { MoreHorizontal } from "lucide-react";
+import { DotsThree } from "@phosphor-icons/react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useFormatter, useTranslations } from "next-intl";
@@ -75,7 +75,7 @@ export function MyPostRow({ post }: { post: Row }) {
       {/* MORE */}
       {isOpen && (
         <button type="button" onClick={() => setOpen(true)} aria-label={t("postPage.managePost")} className="grid size-11 shrink-0 place-items-center self-end text-muted-foreground">
-          <MoreHorizontal className="size-5" />
+          <DotsThree className="size-5" />
         </button>
       )}
 

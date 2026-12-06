@@ -1,4 +1,4 @@
-import { ChevronLeft } from "lucide-react";
+import { CaretLeft } from "@phosphor-icons/react/ssr";
 import Link from "next/link";
 import { getTranslations } from "next-intl/server";
 import { cn } from "@/lib/utils";
@@ -30,7 +30,7 @@ export async function TopBar({
         {/* BACK */}
         {backHref && (
           <Link href={backHref} aria-label={t("back")} className="-ml-1 grid size-11 place-items-center rounded-full hover:bg-white/10">
-            <ChevronLeft className="size-6" />
+            <CaretLeft className="size-6" />
           </Link>
         )}
 

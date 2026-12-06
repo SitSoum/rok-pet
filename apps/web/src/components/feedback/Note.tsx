@@ -1,4 +1,4 @@
-import { ShieldCheck } from "lucide-react";
+import { ShieldCheck } from "@phosphor-icons/react/ssr";
 import { useTranslations } from "next-intl";
 import { cn } from "@/lib/utils";
 

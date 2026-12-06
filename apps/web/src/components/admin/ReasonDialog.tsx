@@ -5,8 +5,7 @@ import { useState } from "react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
-import { Label } from "@/components/ui/label";
-import { Textarea } from "@/components/ui/textarea";
+import { TextAreaField } from "@/components/form/TextField";
 import { api, ApiError } from "@/lib/api";
 
 // =========================
@@ -63,10 +62,7 @@ export function ReasonDialog({
           <DialogTitle>{title}</DialogTitle>
           <DialogDescription>{description}</DialogDescription>
         </DialogHeader>
-        <div className="space-y-1.5">
-          <Label htmlFor="reason">Reason{reasonRequired ? "" : " (optional)"}</Label>
-          <Textarea id="reason" value={reason} onChange={(e) => setReason(e.target.value)} maxLength={300} rows={3} />
-        </div>
+        <TextAreaField id="reason" label={`Reason${reasonRequired ? "" : " (optional)"}`} value={reason} onChange={(e) => setReason(e.target.value)} maxLength={300} />
         <DialogFooter>
           <Button variant="outline" onClick={() => setOpen(false)}>
             Cancel

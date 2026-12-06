@@ -1,7 +1,7 @@
 // (user)/claims/[id]/page.tsx
 import { getClaimForOwner } from "@rokpet/core/claims/claim.service";
 import { AppError } from "@rokpet/core/shared/errors";
-import { Check } from "lucide-react";
+import { Check } from "@phosphor-icons/react/ssr";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { getTranslations } from "next-intl/server";

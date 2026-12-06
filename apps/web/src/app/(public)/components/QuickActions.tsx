@@ -1,4 +1,4 @@
-import { Camera, HandHeart, MapPinned, Megaphone } from "lucide-react";
+import { Camera, HandHeart, MapPinArea, Megaphone } from "@phosphor-icons/react/ssr";
 import Link from "next/link";
 import { getTranslations } from "next-intl/server";
 
@@ -8,7 +8,7 @@ export async function QuickActions() {
   const items = [
     { href: "/post/lost", label: t("quickLost"), icon: Megaphone },
     { href: "/post/found", label: t("quickFound"), icon: HandHeart },
-    { href: "/map", label: t("quickMap"), icon: MapPinned },
+    { href: "/map", label: t("quickMap"), icon: MapPinArea },
     { href: "/search/photo", label: t("photoSearch"), icon: Camera },
   ];
 

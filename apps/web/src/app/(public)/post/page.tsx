@@ -1,5 +1,5 @@
 // (public)/post/page.tsx
-import { HandHeart, Megaphone } from "lucide-react";
+import { HandHeart, Megaphone } from "@phosphor-icons/react/ssr";
 import Link from "next/link";
 import { getTranslations } from "next-intl/server";
 import { MobilePage } from "@/components/layout/MobilePage";

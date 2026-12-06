@@ -1,5 +1,5 @@
 import type { ListFilters } from "@rokpet/core/posts/post.rules";
-import { BellPlus } from "lucide-react";
+import { BellSimpleRinging } from "@phosphor-icons/react/ssr";
 import Link from "next/link";
 import { getTranslations } from "next-intl/server";
 import { Button } from "@/components/ui/button";
@@ -11,7 +11,7 @@ export async function SaveSearchButton({ filters }: { filters: ListFilters }) {
   return (
     <Button asChild variant="ghost" size="cta" className="text-secondary-foreground">
       <Link href={filtersHref("/saved/new", filters)}>
-        <BellPlus />
+        <BellSimpleRinging />
         {t("saveSearch")}
       </Link>
     </Button>

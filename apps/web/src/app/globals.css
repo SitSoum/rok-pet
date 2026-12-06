@@ -5,7 +5,7 @@
 
 @theme inline {
     --font-heading: var(--font-sans);
-    --font-sans: var(--font-noto), var(--font-noto-khmer), sans-serif;
+    --font-sans: var(--font-quicksand), var(--font-kantumruy), sans-serif;
     --color-brand: var(--brand);
     --color-lost: var(--lost);
     --color-found: var(--found);
@@ -107,7 +107,8 @@
     }
 }
 
-/* New look sample (phone check page only, until it is approved for every page) */
-@utility font-new-look {
-  font-family: var(--font-quicksand), var(--font-kantumruy), sans-serif;
+
+/* Behind a label on an outlined box's border: hides the line, keeps the page colour above it */
+@utility bg-notch {
+  background: linear-gradient(to bottom, transparent calc(50% - 1px), var(--card) calc(50% - 1px));
 }

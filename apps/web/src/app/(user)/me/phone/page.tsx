@@ -16,7 +16,7 @@ export default async function PhonePage({ searchParams }: PageProps<"/me/phone">
   const verified = viewer.phoneVerified && !!viewer.phoneNumber;
 
   return (
-    <MobilePage className="font-new-look">
+    <MobilePage>
       {/* HEADER */}
       <TopBar title={t("title")} backHref={backTo} />
 

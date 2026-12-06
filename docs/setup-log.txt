@@ -486,6 +486,29 @@ Checked: 10 phone tests; typecheck of core, web and worker; lint. In the browser
 finds France, a French number reached the Telegram step.
 
 -----------------------------------------------------------------
+6 Dec 2026  17. The new look on every page
+-----------------------------------------------------------------
+Commands:
+  apps/web:  bun remove lucide-react
+Changes to generated files:
+  apps/web/package.json, bun.lock   CHANGED by bun remove (lucide-react gone)
+  apps/web/src/components/ui/dialog.tsx, dropdown-menu.tsx, input-otp.tsx, sheet.tsx, sonner.tsx
+    CHANGED: their icons are Phosphor
+  apps/web/components.json   NOT changed: still says "lucide", so icons in files that "shadcn add"
+    creates later must be switched to Phosphor by hand
+
+Changed: Quicksand (English) and Kantumruy Pro (Khmer) are the site font; Noto Sans is gone.
+Every icon is a Phosphor icon (server pages import from "@phosphor-icons/react/ssr").
+New components/form/TextField.tsx: TextField, TextAreaField and SelectField, outlined boxes whose
+label slides up into the border (CSS only). Every form uses them; components/form/Field.tsx removed.
+The reward's "$" shows only once the field is in use. The "bg-notch" utility in globals.css hides
+the border behind a raised label without a white patch on the grey page.
+Not changed: the search bars (home, map, staff lists) keep their plain look; they have no label.
+
+Checked: typecheck and lint. In the browser at 375 px (English and Khmer) and 1280 x 800: home,
+the post steps (resting, focused, filled and error states), the report sheet, sign-in.
+
+-----------------------------------------------------------------
 NEXT ENTRIES: copy this shape
 -----------------------------------------------------------------
 Date  number. What

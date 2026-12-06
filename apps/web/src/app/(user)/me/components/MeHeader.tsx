@@ -1,6 +1,6 @@
 import { formatPhone } from "@rokpet/core/accounts/phone";
 import type { Viewer } from "@rokpet/core/shared/viewer";
-import { CircleCheck } from "lucide-react";
+import { CheckCircle } from "@phosphor-icons/react/ssr";
 import Link from "next/link";
 import { getTranslations } from "next-intl/server";
 
@@ -21,7 +21,7 @@ export async function MeHeader({ viewer }: { viewer: Viewer }) {
           {/* PHONE */}
           {viewer.phoneVerified && viewer.phoneNumber ? (
             <span className="mt-1.5 inline-flex h-7 items-center gap-1 rounded-full bg-card px-2.5 text-xs font-semibold text-found">
-              <CircleCheck className="size-3.5" />
+              <CheckCircle className="size-3.5" />
               {t("phoneVerified")} {formatPhone(viewer.phoneNumber)}
             </span>
           ) : (

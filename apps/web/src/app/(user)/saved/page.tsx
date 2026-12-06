@@ -1,6 +1,6 @@
 // (user)/saved/page.tsx
 import { listMySavedSearches } from "@rokpet/core/alerts/savedSearch.service";
-import { Camera } from "lucide-react";
+import { Camera } from "@phosphor-icons/react/ssr";
 import Link from "next/link";
 import { getTranslations } from "next-intl/server";
 import { EmptyState } from "@/components/feedback/EmptyState";

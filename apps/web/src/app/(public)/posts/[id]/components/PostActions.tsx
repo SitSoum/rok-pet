@@ -1,7 +1,7 @@
 "use client";
 
 import type { PostDetail } from "@rokpet/core/posts/post.view";
-import { Flag, Printer, Share2 } from "lucide-react";
+import { Flag, Printer, ShareNetwork } from "@phosphor-icons/react";
 import Link from "next/link";
 import { useTranslations } from "next-intl";
 import { useState } from "react";
@@ -36,7 +36,7 @@ export function PostActions({ post, signedIn }: { post: PostDetail; signedIn: bo
       {/* SMALL ACTIONS */}
       <section className="mt-2 grid grid-cols-3 bg-card text-sm">
         <button type="button" onClick={share} className="flex min-h-14 flex-col items-center justify-center gap-1">
-          <Share2 className="size-5" />
+          <ShareNetwork className="size-5" />
           {t("postPage.share")}
         </button>
         <Link href={`/posts/${post.id}/poster`} className="flex min-h-14 flex-col items-center justify-center gap-1">

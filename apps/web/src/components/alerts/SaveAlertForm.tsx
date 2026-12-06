@@ -5,9 +5,8 @@ import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
 import { useState } from "react";
 import { toast } from "sonner";
-import { Field, bigInput } from "@/components/form/Field";
+import { TextField } from "@/components/form/TextField";
 import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
 import { api } from "@/lib/api";
 import { useErrorText } from "@/lib/errorText";
 
@@ -45,9 +44,7 @@ export function SaveAlertForm({ filters, fingerprint, signedIn }: { filters: Sav
   return (
     <form onSubmit={save} className="space-y-3">
       {!signedIn && (
-        <Field id="alert-email" label={t("emailLabel")}>
-          <Input id="alert-email" type="email" required autoComplete="email" value={email} onChange={(e) => setEmail(e.target.value)} className={bigInput} />
-        </Field>
+        <TextField id="alert-email" label={t("emailLabel")} type="email" required autoComplete="email" value={email} onChange={(e) => setEmail(e.target.value)} />
       )}
       <Button type="submit" size="cta" disabled={busy || (!signedIn && !email)}>
         {t("save")}

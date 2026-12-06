@@ -1,6 +1,6 @@
 "use client";
 
-import { CircleCheck } from "lucide-react";
+import { CheckCircle } from "@phosphor-icons/react";
 import { useTranslations } from "next-intl";
 import { Note } from "@/components/feedback/Note";
 import { PhotoPicker } from "@/components/form/PhotoPicker";
@@ -23,7 +23,7 @@ export function StepPhotos({ kind, draft, set, error }: { kind: "lost" | "found"
         <ul className="space-y-2">
           {tips.map((tip) => (
             <li key={tip} className="flex items-center gap-2 text-sm">
-              <CircleCheck className="size-4 text-found" />
+              <CheckCircle className="size-4 text-found" />
               {tip}
             </li>
           ))}

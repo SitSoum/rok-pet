@@ -1,4 +1,4 @@
-import { PawPrint } from "lucide-react";
+import { PawPrint } from "@phosphor-icons/react/ssr";
 import { cn } from "@/lib/utils";
 
 // =========================

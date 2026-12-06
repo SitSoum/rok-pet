@@ -8,12 +8,11 @@ import { toast } from "sonner";
 import { BottomBar } from "@/components/feedback/BottomBar";
 import { SafetyNote } from "@/components/feedback/Note";
 import { Chip } from "@/components/form/ChipGroup";
-import { Field } from "@/components/form/Field";
+import { TextAreaField } from "@/components/form/TextField";
 import { PhotoPicker, type PickedPhoto } from "@/components/form/PhotoPicker";
 import { PetPhoto } from "@/components/pets/PetPhoto";
 import { petTitle } from "@/components/pets/petTitle";
 import { Button } from "@/components/ui/button";
-import { Textarea } from "@/components/ui/textarea";
 import { ApiError, api } from "@/lib/api";
 import { useErrorText } from "@/lib/errorText";
 
@@ -81,18 +80,7 @@ export function ClaimForm({ found, lostOptions, lostId: firstLostId }: { found: 
         )}
 
         {/* ANSWER */}
-        <Field id="answer" label={t("answer")} help={t("answerHelp")} error={error}>
-          <Textarea
-            id="answer"
-            value={answer}
-            onChange={(e) => setAnswer(e.target.value)}
-            maxLength={300}
-            rows={3}
-            aria-describedby="answer-msg"
-            aria-invalid={!!error}
-            className="bg-card text-base"
-          />
-        </Field>
+        <TextAreaField id="answer" label={t("answer")} help={t("answerHelp")} error={error} value={answer} onChange={(e) => setAnswer(e.target.value)} maxLength={300} />
 
         {/* PHOTO */}
         <section className="space-y-2">

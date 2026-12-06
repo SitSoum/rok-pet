@@ -4,12 +4,11 @@ import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
 import { useState } from "react";
 import { toast } from "sonner";
-import { Field } from "@/components/form/Field";
+import { TextAreaField } from "@/components/form/TextField";
 import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 import { Sheet, SheetContent, SheetHeader, SheetTitle } from "@/components/ui/sheet";
-import { Textarea } from "@/components/ui/textarea";
 import { api } from "@/lib/api";
 import { useErrorText } from "@/lib/errorText";
 
@@ -58,9 +57,7 @@ export function ReportSheet({ postId, open, onOpenChange }: { postId: string; op
           </RadioGroup>
 
           {/* DETAILS */}
-          <Field id="details" label={t("details")}>
-            <Textarea id="details" value={details} maxLength={300} onChange={(e) => setDetails(e.target.value)} className="text-base" />
-          </Field>
+          <TextAreaField id="details" label={t("details")} value={details} maxLength={300} onChange={(e) => setDetails(e.target.value)} />
 
           <Button size="cta" onClick={send} disabled={sending}>
             {t("send")}

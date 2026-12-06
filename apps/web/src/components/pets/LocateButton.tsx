@@ -1,6 +1,6 @@
 "use client";
 
-import { LocateFixed } from "lucide-react";
+import { GpsFix } from "@phosphor-icons/react";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { useTranslations } from "next-intl";
 import { useState } from "react";
@@ -40,7 +40,7 @@ export function LocateButton() {
 
   return (
     <button type="button" onClick={locate} disabled={busy} className="flex min-h-11 items-center gap-1.5 text-sm text-secondary-foreground disabled:opacity-60">
-      <LocateFixed className="size-4" />
+      <GpsFix className="size-4" />
       {busy ? t("form.locating") : located ? t("home.nearYou") : t("home.useMyLocation")}
     </button>
   );

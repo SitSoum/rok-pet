@@ -1,5 +1,5 @@
 import type { ListFilters } from "@rokpet/core/posts/post.rules";
-import { X } from "lucide-react";
+import { X } from "@phosphor-icons/react/ssr";
 import Link from "next/link";
 import { getTranslations } from "next-intl/server";
 import { filtersHref } from "@/lib/filters";

@@ -1,15 +1,13 @@
 "use client";
 
 import { parseLatLng, type LatLng } from "@rokpet/core/shared/geo";
-import { Crosshair, MapPin, Satellite } from "lucide-react";
+import { Crosshair, GlobeHemisphereEast, MapPin } from "@phosphor-icons/react";
 import { useTranslations } from "next-intl";
 import { useState } from "react";
 import { toast } from "sonner";
-import { Field, bigInput } from "@/components/form/Field";
+import { TextAreaField, TextField } from "@/components/form/TextField";
 import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
 import { Sheet, SheetContent, SheetHeader, SheetTitle } from "@/components/ui/sheet";
-import { Textarea } from "@/components/ui/textarea";
 import { cn } from "@/lib/utils";
 import { PinPickerDialog } from "./PinPickerDialog";
 import { StaticPinMap } from "./StaticPinMap";
@@ -82,7 +80,7 @@ export function PlacePicker({
   const options = [
     { key: "pin", icon: MapPin, title: t("pinMap"), help: t("pinMapHelp"), onClick: () => setPinOpen(true) },
     { key: "me", icon: Crosshair, title: locating ? t("locating") : t("myLocation"), help: t("myLocationHelp"), onClick: useMyLocation },
-    { key: "gps", icon: Satellite, title: t("gps"), help: t("gpsHelp"), onClick: () => setGpsOpen(true) },
+    { key: "gps", icon: GlobeHemisphereEast, title: t("gps"), help: t("gpsHelp"), onClick: () => setGpsOpen(true) },
   ];
 
   return (
@@ -123,17 +121,16 @@ export function PlacePicker({
       )}
 
       {/* WORDS */}
-      <Field id="placeText" label={t("placeWords")} help={value.landmarkId ? t("nearestPicked") : undefined} error={errors.placeText}>
-        <Input
-          id="placeText"
-          value={value.placeText}
-          placeholder={t("placeHint")}
-          maxLength={120}
-          aria-invalid={!!errors.placeText || undefined}
-          onChange={(e) => onChange({ ...value, placeText: e.target.value, landmarkId: null })}
-          className={bigInput}
-        />
-      </Field>
+      <TextField
+        id="placeText"
+        label={t("placeWords")}
+        help={value.landmarkId ? t("nearestPicked") : undefined}
+        error={errors.placeText}
+        value={value.placeText}
+        placeholder={t("placeHint")}
+        maxLength={120}
+        onChange={(e) => onChange({ ...value, placeText: e.target.value, landmarkId: null })}
+      />
 
       {/* PIN DIALOG */}
       <PinPickerDialog
@@ -154,9 +151,14 @@ export function PlacePicker({
             <p className="text-sm text-muted-foreground">{t("gpsPasteHelp")}</p>
           </SheetHeader>
           <div className="space-y-3 px-4 pb-4">
-            <Field id="gps" label={t("gpsPaste")} error={gpsText && !gpsPoint ? t("gpsBad") : undefined}>
-              <Textarea id="gps" value={gpsText} onChange={(e) => setGpsText(e.target.value)} rows={3} placeholder="https://maps.google.com/?q=11.5702,104.8897" className="text-base" />
-            </Field>
+            <TextAreaField
+              id="gps"
+              label={t("gpsPaste")}
+              error={gpsText && !gpsPoint ? t("gpsBad") : undefined}
+              value={gpsText}
+              onChange={(e) => setGpsText(e.target.value)}
+              placeholder="https://maps.google.com/?q=11.5702,104.8897"
+            />
             {gpsPoint && (
               <p className="text-sm text-found">
                 {t("gpsFound")} {gpsPoint.lat.toFixed(4)}, {gpsPoint.lng.toFixed(4)}

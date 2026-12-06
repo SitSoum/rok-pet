@@ -1,4 +1,4 @@
-import { Camera, Search } from "lucide-react";
+import { Camera, MagnifyingGlass } from "@phosphor-icons/react/ssr";
 import Link from "next/link";
 import { getTranslations } from "next-intl/server";
 
@@ -10,7 +10,7 @@ export async function SearchBox({ defaultValue }: { defaultValue?: string }) {
   const t = await getTranslations("home");
   return (
     <form action="/search" role="search" className="flex h-12 items-center gap-1 rounded-full bg-card pl-4 pr-1.5 text-foreground">
-      <Search className="size-4 shrink-0 text-muted-foreground" />
+      <MagnifyingGlass className="size-4 shrink-0 text-muted-foreground" />
       <input
         name="q"
         defaultValue={defaultValue}

@@ -5,8 +5,7 @@ import { useState } from "react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
-import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
+import { SelectField, TextField } from "@/components/form/TextField";
 import { api, ApiError } from "@/lib/api";
 
 const KINDS = ["market", "school", "pagoda", "hospital", "park", "other"] as const;
@@ -63,28 +62,16 @@ export function LandmarkDialog({ landmark }: { landmark?: Landmark }) {
           <DialogHeader>
             <DialogTitle>{landmark ? "Fix landmark" : "Add landmark"}</DialogTitle>
           </DialogHeader>
-          <div className="space-y-1.5">
-            <Label htmlFor="lm-en">English name</Label>
-            <Input id="lm-en" required minLength={2} maxLength={80} value={form.nameEn} onChange={set("nameEn")} />
-          </div>
-          <div className="space-y-1.5">
-            <Label htmlFor="lm-km">Khmer name</Label>
-            <Input id="lm-km" maxLength={80} value={form.nameKm} onChange={set("nameKm")} />
-          </div>
-          <div className="space-y-1.5">
-            <Label htmlFor="lm-kind">Kind</Label>
-            <select id="lm-kind" value={form.kind} onChange={set("kind")} className="h-9 w-full rounded-md border bg-transparent px-3 text-sm capitalize">
-              {KINDS.map((k) => (
-                <option key={k} value={k}>
-                  {k}
-                </option>
-              ))}
-            </select>
-          </div>
-          <div className="space-y-1.5">
-            <Label htmlFor="lm-where">Latitude, longitude</Label>
-            <Input id="lm-where" required placeholder="11.5564, 104.9282" value={form.where} onChange={set("where")} className="font-mono" />
-          </div>
+          <TextField id="lm-en" label="English name" required minLength={2} maxLength={80} value={form.nameEn} onChange={set("nameEn")} />
+          <TextField id="lm-km" label="Khmer name" maxLength={80} value={form.nameKm} onChange={set("nameKm")} />
+          <SelectField id="lm-kind" label="Kind" value={form.kind} onChange={set("kind")} className="capitalize">
+            {KINDS.map((k) => (
+              <option key={k} value={k}>
+                {k}
+              </option>
+            ))}
+          </SelectField>
+          <TextField id="lm-where" label="Latitude, longitude" required placeholder="11.5564, 104.9282" value={form.where} onChange={set("where")} />
           <DialogFooter>
             <Button type="button" variant="outline" onClick={() => setOpen(false)}>
               Cancel

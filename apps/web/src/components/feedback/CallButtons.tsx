@@ -1,6 +1,6 @@
 "use client";
 
-import { Copy, Phone } from "lucide-react";
+import { Copy, Phone } from "@phosphor-icons/react";
 import { useTranslations } from "next-intl";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
