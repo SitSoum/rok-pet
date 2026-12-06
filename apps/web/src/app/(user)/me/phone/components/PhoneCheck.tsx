@@ -1,0 +1,199 @@
+"use client";
+
+import { formatKhPhone, normalizeKhPhone } from "@rokpet/core/accounts/phone";
+import { CircleCheck, Send } from "lucide-react";
+import { useRouter } from "next/navigation";
+import { useTranslations } from "next-intl";
+import { useEffect, useState } from "react";
+import { BottomBar } from "@/components/feedback/BottomBar";
+import { Note } from "@/components/feedback/Note";
+import { Field, bigInput } from "@/components/form/Field";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { InputOTP, InputOTPGroup, InputOTPSlot } from "@/components/ui/input-otp";
+import { api } from "@/lib/api";
+import { authClient } from "@/lib/auth-client";
+
+type Step = "number" | "telegram" | "code" | "done";
+const RESEND_SECONDS = 45;
+
+// =========================
+// PHONE CHECK
+// =========================
+// 1. type the number  2. (first time) open the bot and share the contact  3. type the 6-digit code
+export function PhoneCheck({ backTo, verifiedPhone, botName }: { backTo: string; verifiedPhone: string | null; botName: string }) {
+  const t = useTranslations("phone");
+  const tErr = useTranslations("errors");
+  const router = useRouter();
+  const [step, setStep] = useState<Step>(verifiedPhone ? "done" : "number");
+  const [raw, setRaw] = useState("");
+  const [code, setCode] = useState("");
+  const [error, setError] = useState("");
+  const [busy, setBusy] = useState(false);
+  const [wait, setWait] = useState(0);
+  const phone = normalizeKhPhone(raw);
+
+  useEffect(() => {
+    if (wait <= 0) return;
+    const id = setTimeout(() => setWait((w) => w - 1), 1000);
+    return () => clearTimeout(id);
+  }, [wait]);
+
+  // =========================
+  // SEND CODE
+  // =========================
+  const sendCode = async () => {
+    if (!phone) return setError(tErr("bad_phone"));
+    setBusy(true);
+    setError("");
+    const { error: err } = await authClient.phoneNumber.sendOtp({ phoneNumber: phone });
+    setBusy(false);
+    if (err) {
+      if (err.code === "INVALID_PHONE_NUMBER") return setError(tErr("bad_phone"));
+      // the bot has no chat for this number yet
+      setStep("telegram");
+      return;
+    }
+    setCode("");
+    setWait(RESEND_SECONDS);
+    setStep("code");
+  };
+
+  // =========================
+  // VERIFY
+  // =========================
+  const verify = async (value = code) => {
+    if (!phone || value.length !== 6) return;
+    setBusy(true);
+    setError("");
+    const { error: err } = await authClient.phoneNumber.verify({ phoneNumber: phone, code: value, updatePhoneNumber: true });
+    if (err) {
+      setBusy(false);
+      setCode("");
+      const map: Record<string, string> = { OTP_EXPIRED: t("expired"), TOO_MANY_ATTEMPTS: t("tooMany"), PHONE_NUMBER_EXIST: t("taken") };
+      return setError(map[err.code ?? ""] ?? t("wrongCode"));
+    }
+    // unchecked found reports of this person become checked
+    await api("/api/me/finish-reports", { method: "POST" }).catch(() => undefined);
+    setBusy(false);
+    setStep("done");
+    router.refresh();
+  };
+
+  return (
+    <>
+      <section className="flex-1 space-y-5 bg-card p-5">
+        {/* NUMBER */}
+        {step === "number" && (
+          <>
+            <Field id="phone" label={t("yourPhone")} error={error} help={t("why")}>
+              <Input
+                id="phone"
+                type="tel"
+                inputMode="tel"
+                autoComplete="tel"
+                placeholder="012 345 678"
+                value={raw}
+                onChange={(e) => setRaw(e.target.value)}
+                aria-invalid={!!error || undefined}
+                className={bigInput}
+              />
+            </Field>
+          </>
+        )}
+
+        {/* TELEGRAM */}
+        {step === "telegram" && (
+          <div className="space-y-4 text-center">
+            <h2 className="font-semibold">{t("openTelegramTitle")}</h2>
+            <Button asChild size="cta" className="bg-[#1d74b8] hover:bg-[#1d74b8]/90">
+              <a href={`https://t.me/${botName}?start=link`} target="_blank" rel="noreferrer">
+                <Send />
+                {t("openTelegram")}
+              </a>
+            </Button>
+            <Note className="text-left">{t("botSteps")}</Note>
+            <a href="https://telegram.org/apps" target="_blank" rel="noreferrer" className="inline-flex min-h-11 items-center text-sm text-[#1d74b8]">
+              {t("noTelegram")}
+            </a>
+          </div>
+        )}
+
+        {/* CODE */}
+        {step === "code" && phone && (
+          <div className="space-y-4 text-center">
+            <h2 className="font-semibold">{t("enterCode")}</h2>
+            <p className="text-sm text-muted-foreground">{t("sentTo", { phone: formatKhPhone(phone) })}</p>
+            <div className="flex justify-center">
+              <InputOTP
+                maxLength={6}
+                value={code}
+                inputMode="numeric"
+                autoComplete="one-time-code"
+                autoFocus
+                onChange={(v) => {
+                  setCode(v);
+                  if (v.length === 6) void verify(v);
+                }}
+              >
+                <InputOTPGroup>
+                  {Array.from({ length: 6 }, (_, i) => (
+                    <InputOTPSlot key={i} index={i} className="size-12 text-lg" />
+                  ))}
+                </InputOTPGroup>
+              </InputOTP>
+            </div>
+            {error && <p className="rounded-lg bg-red-50 px-3 py-2 text-sm text-destructive" role="alert">{error}</p>}
+            <div className="flex flex-col items-center">
+              {wait > 0 ? (
+                <p className="text-sm text-muted-foreground">{t("sendAgainIn", { seconds: wait })}</p>
+              ) : (
+                <button type="button" onClick={sendCode} className="min-h-11 text-sm font-semibold text-secondary-foreground">
+                  {t("sendAgain")}
+                </button>
+              )}
+              <button type="button" onClick={() => setStep("number")} className="min-h-11 text-sm text-secondary-foreground">
+                {t("changeNumber")}
+              </button>
+            </div>
+          </div>
+        )}
+
+        {/* DONE */}
+        {step === "done" && (
+          <div className="flex items-start gap-3 rounded-lg bg-found px-4 py-3 text-white">
+            <CircleCheck className="mt-0.5 size-5 shrink-0" />
+            <p className="text-sm font-medium">
+              {t("verified")}
+              {verifiedPhone && <span className="block opacity-90">{verifiedPhone}</span>}
+            </p>
+          </div>
+        )}
+      </section>
+
+      {/* ACTIONS */}
+      <BottomBar>
+        {step === "number" && (
+          <Button size="cta" onClick={sendCode} disabled={busy || !raw}>
+            {t("verify")}
+          </Button>
+        )}
+        {step === "telegram" && (
+          <Button size="cta" variant="brandOutline" onClick={sendCode} disabled={busy}>
+            {t("haveShared")}
+          </Button>
+        )}
+        {step === "code" && (
+          <Button size="cta" onClick={() => verify()} disabled={busy || code.length !== 6}>
+            {t("submit")}
+          </Button>
+        )}
+        {step === "done" && (
+          <Button size="cta" onClick={() => router.push(backTo)}>
+            {t("continue")}
+          </Button>
+        )}
+      </BottomBar>
+    </>
+  );
+}

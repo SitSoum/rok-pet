@@ -1,6 +1,7 @@
 import { findChatIdByPhone } from "@rokpet/core/accounts/telegramLink.repo";
 import { isKhPhone } from "@rokpet/core/accounts/phone";
 import { sendTelegramMessage } from "@rokpet/clients/telegram";
+import { saveDevMessage } from "@rokpet/clients/devOutbox";
 import { db, schema } from "@rokpet/db";
 import { betterAuth } from "better-auth";
 import { APIError } from "better-auth/api";
@@ -13,6 +14,13 @@ import { admin, phoneNumber } from "better-auth/plugins";
 // =========================
 // Google sign-in only, sessions kept in the database (a ban signs the person out at once).
 // Phone check: the code goes to the person's own Telegram chat, never by SMS.
+//
+// DEV_LOGIN=on (local only, refused in production) adds an email sign-in for test accounts,
+// and without TELEGRAM_BOT_TOKEN the phone code is written to .data/outbox instead.
+const isProduction = process.env.NODE_ENV === "production";
+const devLogin = process.env.DEV_LOGIN === "on" && !isProduction;
+const devTelegram = !process.env.TELEGRAM_BOT_TOKEN && !isProduction;
+
 export const auth = betterAuth({
   database: drizzleAdapter(db, { provider: "pg", schema }),
 
@@ -22,6 +30,8 @@ export const auth = betterAuth({
       locale: { type: "string", defaultValue: "en", input: true },
     },
   },
+
+  emailAndPassword: { enabled: devLogin },
 
   socialProviders: {
     google: {
@@ -40,6 +50,12 @@ export const auth = betterAuth({
       allowedAttempts: 5, // 5 wrong tries, then a new code is needed
       phoneNumberValidator: (phone) => isKhPhone(phone),
       sendOTP: async ({ phoneNumber: phone, code }) => {
+        // 0. development without a bot: the code goes to the outbox folder
+        if (devTelegram) {
+          await saveDevMessage(`telegram-${phone}`, `Your Rok Pet code: ${code}`);
+          return;
+        }
+
         // 1. find the chat that shared this number
         const chatId = await findChatIdByPhone(phone);
         if (!chatId) {
@@ -59,3 +75,4 @@ export const auth = betterAuth({
 });
 
 export type Session = typeof auth.$Infer.Session;
+export const DEV_LOGIN = devLogin;

@@ -90,7 +90,8 @@
       "home": "Home",
       "closed": "Closed",
       "hidden": "Hidden by staff"
-    }
+    },
+    "collarYes": "Yes"
   },
   "home": {
     "searchPlaceholder": "Search lost and found pets",
@@ -249,6 +250,7 @@
     "guestEmailHelp": "No account needed to send. We email you a link to sign in and finish.",
     "goesUpNow": "It goes up right away. So the owner can call you, sign in and check your phone after. Your number is never shown on the post.",
     "signInToPost": "Sign in with Google and check your phone once, then your post goes up.",
+    "checkPhoneToPost": "Check your phone once, then your post goes up. Your number is never shown on the post.",
     "alertsBy": "Tell me about look-alikes by email",
     "liveTitle": "Your post is live",
     "thanksTitle": "Thank you for helping",
@@ -286,7 +288,9 @@
     "tooMany": "Too many tries. To keep accounts safe, please wait and get a new code.",
     "verified": "Phone verified. You won't need to do this again.",
     "verifiedBadge": "Verified",
-    "continue": "Continue"
+    "continue": "Continue",
+    "taken": "This number is already on another Rok Pet account.",
+    "notLinked": "We could not find your Telegram chat. Open the bot and share your number first."
   },
   "me": {
     "title": "Me",
@@ -419,7 +423,7 @@
     "scan": "Scan to see the post and tell the owner",
     "addPhone": "Add my phone number",
     "addPhoneHelp": "Only a checked number. Strangers will see it.",
-    "download": "Download PDF",
+    "download": "Save as PDF or print",
     "size": "Paper size"
   },
   "saved": {

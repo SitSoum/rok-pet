@@ -13,8 +13,9 @@ import { petTitle } from "./petTitle";
 // a post without one looks just as complete.
 export function PetCard({ post }: { post: PostCard }) {
   const t = useTranslations("pet");
+  const tAll = useTranslations();
   const format = useFormatter();
-  const title = petTitle(post, t as never);
+  const title = petTitle(post, tAll as never);
 
   return (
     <Link href={`/posts/${post.id}`} className="block overflow-hidden rounded-xl bg-card shadow-xs outline-none focus-visible:ring-3 focus-visible:ring-ring/60">

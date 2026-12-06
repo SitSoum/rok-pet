@@ -10,10 +10,12 @@ const PAGE_SIZE = 20;
 // =========================
 // SHARED PIECES
 // =========================
+// written with plain table names: inside a select list the query builder drops the
+// table prefix, and "post_id = id" would then compare two columns of photos
 const mainPhotoKey = sql<string | null>`(
-  select ${photos.storageKey} from ${photos}
-  where ${photos.postId} = ${posts.id}
-  order by ${photos.isMain} desc, ${photos.position} asc limit 1
+  select ph.storage_key from photos ph
+  where ph.post_id = "posts"."id"
+  order by ph.is_main desc, ph.position asc limit 1
 )`;
 
 const geog = (lat: number, lng: number) => sql`ST_SetSRID(ST_MakePoint(${lng}, ${lat}), 4326)::geography`;
