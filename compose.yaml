@@ -1,5 +1,19 @@
-# Local stack. Run: docker compose up -d --wait db
+# Local stack.
+#   Database only, for bun run dev:   docker compose up -d --wait db
+#   The whole system (production):    docker compose --profile app up -d --build --wait
+# The whole system reads apps/web/.env.local (website) and .env (worker) and refuses to start
+# until every key is set (packages/core/src/shared/env.ts). Site: http://localhost:3000
 name: rokpet
+
+x-files: &files
+  # One photo folder for the website and the worker
+  - ${LOCAL_FILES_DIR:-${HOME:-${USERPROFILE}}/rokpet-data/files}:/data/files
+
+x-inside: &inside
+  # Addresses inside the compose network, in place of the 127.0.0.1 ones in the env files
+  DATABASE_URL: postgres://rokpet:rokpet@db:5432/rokpet
+  SIMILARITY_URL: http://similarity:8080
+  LOCAL_FILES_DIR: /data/files
 
 services:
   db:
@@ -19,10 +33,10 @@ services:
       retries: 20
 
   # The photo likeness service (services/similarity). Needs the model file first (its README).
-  # Starts only when named: docker compose up -d --wait similarity
+  # Starts only when named: docker compose --profile photos up -d --wait similarity
   similarity:
     build: ./services/similarity
-    profiles: ["photos"]
+    profiles: ["photos", "app"]
     environment:
       # The packed model in dist/models answers "output"; an optimum export, "last_hidden_state"
       MODEL_OUTPUT: ${SIMILARITY_MODEL_OUTPUT:-last_hidden_state}
@@ -30,6 +44,51 @@ services:
       - "127.0.0.1:8090:8080"
     volumes:
       - ${MODELS_DIR:-${HOME:-${USERPROFILE}}/rokpet-data/models}:/models:ro
+    healthcheck:
+      # Ready once it listens, which is after the model has loaded (about 15 s)
+      test: ["CMD", "bash", "-c", "exec 3<>/dev/tcp/127.0.0.1/8080"]
+      interval: 3s
+      timeout: 3s
+      retries: 40
+
+  # Database migrations, once per start, before the website and the worker
+  migrate:
+    build: { context: ., dockerfile: Dockerfile.worker }
+    profiles: ["app"]
+    command: ["bun", "packages/db/src/migrate.ts"]
+    environment: *inside
+    depends_on:
+      db: { condition: service_healthy }
+
+  # Background jobs and the Telegram bot. Stop bun run dev:worker first: one bot per token.
+  worker:
+    build: { context: ., dockerfile: Dockerfile.worker }
+    profiles: ["app"]
+    restart: unless-stopped
+    env_file: [{ path: .env, required: false }]
+    environment: *inside
+    volumes: *files
+    depends_on:
+      migrate: { condition: service_completed_successfully }
+      similarity: { condition: service_healthy }
+
+  web:
+    build: { context: ., dockerfile: Dockerfile.web }
+    profiles: ["app"]
+    restart: unless-stopped
+    env_file: [{ path: apps/web/.env.local, required: false }]
+    environment: *inside
+    volumes: *files
+    ports:
+      - "127.0.0.1:3000:3000"
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:3000/').then(r=>process.exit(r.status<500?0:1),()=>process.exit(1))"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+    depends_on:
+      migrate: { condition: service_completed_successfully }
+      similarity: { condition: service_healthy }
 
 volumes:
   dbdata:

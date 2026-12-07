@@ -26,6 +26,17 @@ bun run dev          # website on http://localhost:3000
 bun run dev:worker   # background jobs
 ```
 
+The whole system in Docker, as production (website, worker, photo service, database, migrations):
+
+```
+docker compose --profile app up -d --build --wait     # http://localhost:3000
+docker compose --profile app down
+```
+
+It reads the same env files and refuses to start while a key is missing; the error names it.
+It needs the model file first (services/similarity/README.md). Stop `bun run dev` and
+`bun run dev:worker` before it: they use port 3000 and the same Telegram bot.
+
 ## Checks
 
 ```

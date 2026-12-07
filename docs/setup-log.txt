@@ -607,6 +607,36 @@ Upload ring (components/form/UploadRing.tsx, PhotoPicker.tsx, lib/api.ts uploadW
 Checked: map, home and post form work under the policy with no violations; ring, check mark,
 cancel and a refused fake .jpg seen in the browser.
 
+7 Dec 2026  22. The whole system in Docker Compose (NFR-15)
+-----------------------------------------------------------------
+Commands:
+  root:  docker compose --profile app build web worker
+  root:  docker compose --profile app up -d --wait
+Changes to generated files: none (no new packages)
+
+New files:
+  .dockerignore       ADDED  node_modules, .next, env files, .git, .data, dist, artifacts, docs and
+                             services stay out of the build context. Secrets never enter an image.
+  Dockerfile.web      ADDED  node:22 with bun copied in from oven/bun:1.4.4; bun install, next build
+                             as standalone; runs node apps/web/server.js on port 3000.
+  Dockerfile.worker   ADDED  oven/bun:1.4.4-slim; bun install; runs apps/worker/src/index.ts.
+                             Also runs the migrations (compose service "migrate").
+Changed:
+  apps/web/next.config.ts  output "standalone" and outputFileTracingRoot (repo root) only when
+                           NEXT_OUTPUT=standalone, which Dockerfile.web sets. Windows builds unchanged.
+  compose.yaml  profile "app": migrate (runs once), worker, web; similarity joins it. Inside the
+                network DATABASE_URL, SIMILARITY_URL and LOCAL_FILES_DIR point at db, similarity and
+                /data/files (the shared photo folder). similarity got a health check (it listens only
+                after the model has loaded, about 15 s), so --wait waits for it.
+  .env, apps/web/.env.local (not in git): APP_URL=http://localhost:3000 added; root DEV_LOGIN off
+                (only apps/web/.env.local is read by the seed scripts).
+
+Checked: one command brings up db, similarity, migrate, web in 35 s. The website passes the
+production key check; home page and photos load; search by photo answers with dinov2-large and
+the searched pet first (about 1.1 s). The worker stops with "Missing or wrong: BREVO_API_KEY,
+BREVO_SENDER_EMAIL" until the Brevo key is set; run once in development mode it starts the bot
+and works through the job queue.
+
 -----------------------------------------------------------------
 NEXT ENTRIES: copy this shape
 -----------------------------------------------------------------

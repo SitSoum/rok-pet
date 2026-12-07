@@ -1,3 +1,4 @@
+import path from "node:path";
 import type { NextConfig } from "next";
 import createNextIntlPlugin from "next-intl/plugin";
 
@@ -5,6 +6,13 @@ import createNextIntlPlugin from "next-intl/plugin";
 const withNextIntl = createNextIntlPlugin();
 
 const nextConfig: NextConfig = {
+  // Docker builds (Dockerfile.web) ask for a standalone server that carries only the files it uses.
+  // Traced from the repo root, so the workspace packages come along. Off for builds on Windows.
+  ...(process.env.NEXT_OUTPUT === "standalone" && {
+    output: "standalone",
+    outputFileTracingRoot: path.join(import.meta.dirname, "../.."),
+  }),
+
   // Workspace packages ship TypeScript source, so Next compiles them
   transpilePackages: ["@rokpet/core", "@rokpet/db", "@rokpet/clients"],
 

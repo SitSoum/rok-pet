@@ -1,0 +1,13 @@
+# Build context for apps/web and apps/worker (Dockerfile.web, Dockerfile.worker).
+# Packages are installed inside the image for Linux; secrets come in at start-up, never in the image.
+**/node_modules
+**/.next
+**/*.tsbuildinfo
+**/.env*
+!.env.example
+.git
+.data
+dist
+artifacts
+docs
+services
