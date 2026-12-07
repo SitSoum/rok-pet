@@ -30,14 +30,19 @@ export function AdminNav({ openReports, unchecked }: { openReports: number; unch
           key={href}
           href={href}
           aria-current={active ? "page" : undefined}
+          title={label}
           className={cn(
-            "flex h-10 items-center gap-3 rounded-md px-3 text-sm",
+            "relative flex h-10 items-center justify-center gap-3 rounded-md px-3 text-sm xl:justify-start",
             active ? "bg-white/10 font-semibold text-white" : "text-neutral-400 hover:bg-white/5 hover:text-white",
           )}
         >
-          <Icon className="size-4" />
-          <span className="flex-1">{label}</span>
-          {!!count && <span className="rounded-full bg-brand px-2 text-xs font-semibold text-white">{count}</span>}
+          <Icon className="size-5 shrink-0 xl:size-4" />
+          <span className="sr-only xl:not-sr-only xl:flex-1">{label}</span>
+          {!!count && (
+            <span className="absolute top-1 right-1 rounded-full bg-brand px-1.5 text-[10px] font-semibold text-white xl:static xl:px-2 xl:text-xs">
+              {count}
+            </span>
+          )}
         </Link>
       ))}
     </nav>
