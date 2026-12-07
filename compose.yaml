@@ -23,6 +23,9 @@ services:
   similarity:
     build: ./services/similarity
     profiles: ["photos"]
+    environment:
+      # The packed model in dist/models answers "output"; an optimum export, "last_hidden_state"
+      MODEL_OUTPUT: ${SIMILARITY_MODEL_OUTPUT:-last_hidden_state}
     ports:
       - "127.0.0.1:8090:8080"
     volumes:
