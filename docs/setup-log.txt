@@ -637,6 +637,31 @@ the searched pet first (about 1.1 s). The worker stops with "Missing or wrong: B
 BREVO_SENDER_EMAIL" until the Brevo key is set; run once in development mode it starts the bot
 and works through the job queue.
 
+7 Dec 2026  23. Matching keeps each post's closest few, not only scores over 0.55
+-----------------------------------------------------------------
+Commands:
+  packages/core:  bunx vitest run src/matching/pick.test.ts
+Changes to generated files: none
+
+Why: on our 14 test photos (artifacts/all-test-photos.jpg) DINOv2-large ranks each lost pet's own
+photos first, but a true pair often scores low when the place differs: Bo 0.05 to 0.21, Sunny 0.49,
+Manis 0.51. The old bar (0.55) let none of the dogs through. The highest wrong pairs scored 0.44.
+Rules (packages/core/src/shared/rules.ts):
+  MATCH_MIN_SCORE 0.55  REMOVED, became MATCH_SURE_SCORE 0.55: always a match, shown "Similar".
+  MATCH_TOP_PER_POST 3  ADDED: the closest 3 above the floor are matches too, with no word.
+  MATCH_FLOOR_SCORE 0.15 ADDED: never a match below it (unrelated photos scored about 0).
+  MATCH_MAX_PER_POST 10 unchanged; place, time and pet type rules unchanged.
+Code:
+  matching/pick.ts (new): pickMatches, likenessOf, isLikely. pick.test.ts: 7 tests on the measured scores.
+  match.repo.ts: the query keeps everything over the floor; pickMatches chooses.
+  match.service.ts: Alerts word from likenessOf; the email gets "likely".
+  alerts/emails.ts: a weak pick's email says "might be <name>. Check the photos." (English and Khmer).
+  savedSearch.repo.ts: saved photo searches keep the sure bar (MATCH_SURE_SCORE).
+
+Checked: all workspaces typecheck, 41 core tests pass. Rerun on the demo posts: 8 new matches,
+all weak picks (0.18 to 0.51; the demo photos are all different animals). Outbox emails read
+"A found pet nearby might be Leo"; Alerts as finder@rokpet.test shows them with no likeness word.
+
 -----------------------------------------------------------------
 NEXT ENTRIES: copy this shape
 -----------------------------------------------------------------

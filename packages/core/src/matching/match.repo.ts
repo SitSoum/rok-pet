@@ -3,8 +3,7 @@ import { and, eq, inArray, sql } from 'drizzle-orm';
 import {
   MATCH_FOUND_AFTER_LOST_DAYS,
   MATCH_FOUND_BEFORE_LOST_DAYS,
-  MATCH_MAX_PER_POST,
-  MATCH_MIN_SCORE,
+  MATCH_FLOOR_SCORE,
   MATCH_RADIUS_KM,
   UNFINISHED_REPORT_HIDE_HOURS,
 } from '../shared/rules';
@@ -58,9 +57,8 @@ export async function findCandidates(postId: string): Promise<Candidate[]> {
           between (case when p.kind = 'lost' then p.seen_at else o.seen_at end) - make_interval(days => ${MATCH_FOUND_BEFORE_LOST_DAYS})
               and (case when p.kind = 'lost' then p.seen_at else o.seen_at end) + make_interval(days => ${MATCH_FOUND_AFTER_LOST_DAYS})
     group by o.id, p.point, o.point
-    having max(1 - (e1.embedding <=> e2.embedding)) >= ${MATCH_MIN_SCORE}
+    having max(1 - (e1.embedding <=> e2.embedding)) >= ${MATCH_FLOOR_SCORE}
     order by score desc
-    limit ${MATCH_MAX_PER_POST}
   `);
   return rows.map((r) => ({ otherId: r.other_id, score: Number(r.score), distanceM: Number(r.distance_m) }));
 }

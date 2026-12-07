@@ -7,7 +7,7 @@ export type Locale = 'en' | 'km';
 
 type Templates = {
   finishReport: { link: string };
-  matchFound: { petName: string; place: string; link: string; postsLink: string };
+  matchFound: { petName: string; likely: boolean; place: string; link: string; postsLink: string };
   claimToFinder: { link: string };
   claimExpired: { petName: string; link: string };
   claimAnswered: { yes: boolean; petName: string; link: string };
@@ -26,8 +26,8 @@ const text: { [L in Locale]: { [T in EmailTemplate]: (d: Templates[T]) => { subj
       body: `Thank you for reporting a found pet. Your report is up now.\n\nThe owner can only call you after you sign in and check your phone. It takes a minute:\n${d.link}\n\nUnfinished reports are hidden after 48 hours.\n\nYou got this because you reported a found pet on Rok Pet.`,
     }),
     matchFound: (d) => ({
-      subject: `A found pet looks like ${d.petName}`,
-      body: `A new found report looks like ${d.petName}.\nWhere: ${d.place}\n\nSee it and decide:\n${d.link}\n\nStay safe: never pay anyone before you see your pet.\n\nPet back home? Close your post and these emails stop: ${d.postsLink}`,
+      subject: d.likely ? `A found pet looks like ${d.petName}` : `A found pet nearby might be ${d.petName}`,
+      body: `${d.likely ? `A new found report looks like ${d.petName}.` : `A new found report nearby might be ${d.petName}. Check the photos.`}\nWhere: ${d.place}\n\nSee it and decide:\n${d.link}\n\nStay safe: never pay anyone before you see your pet.\n\nPet back home? Close your post and these emails stop: ${d.postsLink}`,
     }),
     claimToFinder: (d) => ({
       subject: 'Someone says the pet you found is theirs',
@@ -54,8 +54,8 @@ const text: { [L in Locale]: { [T in EmailTemplate]: (d: Templates[T]) => { subj
       body: `អរគុណសម្រាប់ការរាយការណ៍សត្វដែលអ្នករកឃើញ។ របាយការណ៍របស់អ្នកបានបង្ហោះហើយ។\n\nម្ចាស់អាចទូរសព្ទមកអ្នកបាន លុះត្រាតែអ្នកចូលគណនី និងផ្ទៀងផ្ទាត់លេខទូរសព្ទ។ ចំណាយពេលតែមួយនាទី៖\n${d.link}\n\nរបាយការណ៍ដែលមិនទាន់បញ្ចប់ នឹងត្រូវលាក់ក្រោយ 48 ម៉ោង។\n\nអ្នកទទួលបានអ៊ីមែលនេះ ព្រោះអ្នកបានរាយការណ៍សត្វដែលរកឃើញនៅលើ Rok Pet។`,
     }),
     matchFound: (d) => ({
-      subject: `មានសត្វដែលគេរកឃើញ មើលទៅដូច ${d.petName}`,
-      body: `របាយការណ៍ថ្មីមួយមើលទៅដូច ${d.petName}។\nទីកន្លែង៖ ${d.place}\n\nមើល ហើយសម្រេចចិត្ត៖\n${d.link}\n\nសុវត្ថិភាព៖ កុំបង់ប្រាក់ឱ្យនរណាម្នាក់ មុនពេលអ្នកឃើញសត្វរបស់អ្នក។\n\nសត្វរបស់អ្នកត្រឡប់មកផ្ទះវិញហើយ? បិទការបង្ហោះរបស់អ្នក ហើយអ៊ីមែលទាំងនេះនឹងឈប់៖ ${d.postsLink}`,
+      subject: d.likely ? `មានសត្វដែលគេរកឃើញ មើលទៅដូច ${d.petName}` : `សត្វដែលគេរកឃើញនៅជិតនេះ អាចជា ${d.petName}`,
+      body: `${d.likely ? `របាយការណ៍ថ្មីមួយមើលទៅដូច ${d.petName}។` : `របាយការណ៍ថ្មីមួយនៅជិតនេះ អាចជា ${d.petName}។ សូមពិនិត្យរូបថត។`}\nទីកន្លែង៖ ${d.place}\n\nមើល ហើយសម្រេចចិត្ត៖\n${d.link}\n\nសុវត្ថិភាព៖ កុំបង់ប្រាក់ឱ្យនរណាម្នាក់ មុនពេលអ្នកឃើញសត្វរបស់អ្នក។\n\nសត្វរបស់អ្នកត្រឡប់មកផ្ទះវិញហើយ? បិទការបង្ហោះរបស់អ្នក ហើយអ៊ីមែលទាំងនេះនឹងឈប់៖ ${d.postsLink}`,
     }),
     claimExpired: (d) => ({
       subject: 'អ្នករកឃើញមិនបានឆ្លើយទាន់ពេលទេ',

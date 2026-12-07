@@ -6,7 +6,6 @@ import { findPost, listCardsByIds } from '../posts/post.repo';
 import { toCard, type PostCard } from '../posts/post.view';
 import { forbidden, notFound } from '../shared/errors';
 import { enqueue, JOBS } from '../shared/queue';
-import { MATCH_VERY_SIMILAR } from '../shared/rules';
 import { appUrl, type Viewer } from '../shared/viewer';
 import {
   countNew,
@@ -19,6 +18,7 @@ import {
   saveEmbedding,
   setMatchStatus,
 } from './match.repo';
+import { isLikely, likenessOf, pickMatches } from './pick';
 
 // =========================
 // JOB: EMBED PHOTOS
@@ -45,7 +45,7 @@ export async function findMatchesFor(postId: string): Promise<number> {
   const post = await findPost(postId);
   if (!post || post.hiddenAt || (post.status !== 'live' && post.status !== 'matched')) return 0;
 
-  const candidates = await findCandidates(postId);
+  const candidates = pickMatches(await findCandidates(postId));
   const created = await insertMatches(
     candidates.map((c) => ({
       lostPostId: post.kind === 'lost' ? post.id : c.otherId,
@@ -72,6 +72,7 @@ export async function findMatchesFor(postId: string): Promise<number> {
       template: 'matchFound',
       data: {
         petName: petNameFor(lost.name, owner.locale),
+        likely: isLikely(m.score),
         place: post.kind === 'found' ? post.placeText : lost.placeText,
         link: appUrl('/alerts'),
         postsLink: appUrl('/me/posts'),
@@ -108,7 +109,7 @@ export async function listAlerts(viewer: Viewer, tab: 'all' | 'new' | 'checked')
       {
         matchId: r.match_id,
         status: r.status,
-        likeness: score >= MATCH_VERY_SIMILAR ? 'verySimilar' : score > 0 ? 'similar' : null,
+        likeness: likenessOf(score),
         distanceM: Number(r.distance_m),
         lost: { id: r.lost_id, name: r.lost_name, photoUrl: r.lost_main_key ? photoUrl(r.lost_main_key) : null },
         found,

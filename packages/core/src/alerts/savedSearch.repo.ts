@@ -2,7 +2,7 @@ import { db, schema } from '@rokpet/db';
 import { and, count, desc, eq, gt, sql } from 'drizzle-orm';
 import { filterConditions } from '../posts/post.repo';
 import { PHNOM_PENH } from '../shared/geo';
-import { MATCH_MIN_SCORE } from '../shared/rules';
+import { MATCH_SURE_SCORE } from '../shared/rules';
 import type { SavedFilters } from './savedSearch.rules';
 
 const { savedSearches, posts } = schema;
@@ -76,7 +76,7 @@ export async function newPostsFor(search: SavedSearchRow, since: Date) {
       join photo_embeddings pe on pe.photo_id = ph.id
       where ph.post_id = "posts"."id"
         and pe.model = ${filters.photoModel}
-        and 1 - (pe.embedding <=> ${target}) >= ${MATCH_MIN_SCORE}
+        and 1 - (pe.embedding <=> ${target}) >= ${MATCH_SURE_SCORE}
     )`);
   }
   return db.select({ id: posts.id }).from(posts).where(and(...where)).orderBy(desc(posts.createdAt)).limit(50);
