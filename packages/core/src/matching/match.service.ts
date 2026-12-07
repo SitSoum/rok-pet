@@ -19,6 +19,7 @@ import {
   setMatchStatus,
 } from './match.repo';
 import { isLikely, likenessOf, pickMatches } from './pick';
+import { markMatchesSeen, queueTelegramAlert } from './telegramAlert.service';
 
 // =========================
 // JOB: EMBED PHOTOS
@@ -81,6 +82,14 @@ export async function findMatchesFor(postId: string): Promise<number> {
     emailed.push(m.id);
   }
   await markEmailed(emailed);
+
+  // Telegram: one message per owner for everything found close together (queued, sent a minute later)
+  const owners = new Set<string>();
+  for (const lostId of bestPerLost.keys()) {
+    const lost = lostId === post.id ? post : await findPost(lostId);
+    if (lost?.ownerId) owners.add(lost.ownerId);
+  }
+  for (const ownerId of owners) await queueTelegramAlert(ownerId);
   return created.length;
 }
 
@@ -99,6 +108,8 @@ export type AlertItem = {
 };
 
 export async function listAlerts(viewer: Viewer, tab: 'all' | 'new' | 'checked'): Promise<AlertItem[]> {
+  // Opening Alerts counts as reading them: the Telegram reminders stop
+  await markMatchesSeen(viewer.id);
   const rows = await listAlertRows(viewer.id, tab === 'all' ? null : tab === 'new');
   const cards = new Map((await listCardsByIds(rows.map((r) => r.found_id))).map((c) => [c.id, toCard(c)]));
   return rows.flatMap((r) => {

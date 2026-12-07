@@ -1,11 +1,14 @@
 import { saveTelegramLink } from '@rokpet/core/accounts/telegramLink.repo';
 import { normalizePhone } from '@rokpet/core/accounts/phone';
+import { seenFromTelegram } from '@rokpet/core/matching/telegramAlert.service';
+import { SEEN_DATA } from '@rokpet/core/matching/telegramAlert.text';
 import { Bot, Keyboard } from 'grammy';
 
 // =========================
 // THE ROK PET TELEGRAM BOT
 // =========================
-// Its one job: link a phone number to a Telegram chat, so the phone check can send its code there.
+// Links a phone number to a Telegram chat, so the phone check can send its code there, and match
+// alerts can reach the owner. The "Seen" button under a match alert stops its reminders.
 // A person taps "Share my phone number"; Telegram sends their own contact, which proves the number
 // is theirs. Messages are in English and Khmer, since we don't know the person's language yet.
 //
@@ -52,6 +55,14 @@ export function startBot(token: string): Bot {
     // 3. remember the chat for this number
     await saveTelegramLink(phone, String(ctx.chat.id));
     await ctx.reply(say.linked, { reply_markup: { remove_keyboard: true } });
+  });
+
+  // "Seen" under a match alert: every match counts as read, the reminders stop, the button goes
+  bot.callbackQuery(SEEN_DATA, async (ctx) => {
+    const chatId = ctx.chat?.id;
+    const reply = chatId ? await seenFromTelegram(String(chatId)) : null;
+    await ctx.answerCallbackQuery(reply ? { text: reply } : {});
+    await ctx.editMessageReplyMarkup({ reply_markup: undefined }).catch(() => undefined);
   });
 
   // anything else: show the button again

@@ -6,6 +6,7 @@ import { expireClaims } from './jobs/expireClaims';
 import { findMatches } from './jobs/findMatches';
 import { sendAlerts } from './jobs/sendAlerts';
 import { sendEmail } from './jobs/sendEmail';
+import { telegramMatches } from './jobs/telegramMatches';
 
 // =========================
 // SETUP
@@ -38,6 +39,7 @@ await run(JOBS.sendEmail, sendEmail);
 await run(JOBS.expireClaims, expireClaims);
 await boss.schedule(JOBS.expireClaims, '*/15 * * * *');
 await run(JOBS.sendAlerts, sendAlerts);
+await run(JOBS.telegramMatches, telegramMatches);
 await boss.schedule(JOBS.sendAlerts, '0 * * * *');
 console.log('[worker] ready');
 

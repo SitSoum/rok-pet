@@ -20,6 +20,12 @@ export const MATCH_MAX_PER_POST = 10;
 export const MATCH_FOUND_BEFORE_LOST_DAYS = 2; // a found report a little before the "lost" time still counts
 export const MATCH_FOUND_AFTER_LOST_DAYS = 90;
 
+// Telegram match alerts: matches found close together go out as one message; unread ones
+// get a reminder every 15 minutes, at most 4 per message
+export const TELEGRAM_BATCH_SECONDS = 60;
+export const TELEGRAM_REMIND_MINUTES = 15;
+export const TELEGRAM_MAX_REMINDERS = 4;
+
 // Photo search: the closest posts first, a looser bar than matching (a person is looking)
 export const PHOTO_SEARCH_MIN_SCORE = 0.4;
 export const PHOTO_SEARCH_LIMIT = 20;

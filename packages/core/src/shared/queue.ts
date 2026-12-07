@@ -10,6 +10,7 @@ export const JOBS = {
   sendEmail: 'send-email', // EmailJob
   expireClaims: 'expire-claims', // every 15 minutes
   sendAlerts: 'send-alerts', // every hour
+  telegramMatches: 'telegram-matches', // { ownerId, round? } first message, or a reminder of that round
 } as const;
 export type JobName = (typeof JOBS)[keyof typeof JOBS];
 
@@ -43,7 +44,7 @@ export async function ensureQueue(name: JobName): Promise<PgBoss> {
 }
 
 // retryLimit 3 with backoff: a mail server or the photo service being down for a minute loses nothing
-export async function enqueue(name: JobName, data: object): Promise<void> {
+export async function enqueue(name: JobName, data: object, opts: { startAfterSeconds?: number } = {}): Promise<void> {
   const b = await ensureQueue(name);
-  await b.send(name, data, { retryLimit: 3, retryDelay: 30, retryBackoff: true });
+  await b.send(name, data, { retryLimit: 3, retryDelay: 30, retryBackoff: true, startAfter: opts.startAfterSeconds });
 }

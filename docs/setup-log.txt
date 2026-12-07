@@ -662,6 +662,38 @@ Checked: all workspaces typecheck, 41 core tests pass. Rerun on the demo posts: 
 all weak picks (0.18 to 0.51; the demo photos are all different animals). Outbox emails read
 "A found pet nearby might be Leo"; Alerts as finder@rokpet.test shows them with no likeness word.
 
+7 Dec 2026  24. Telegram alerts for new matches, with reminders
+-----------------------------------------------------------------
+Commands:
+  root:  bun run db:generate   (made packages/db/migrations/0001_nosy_hitman.sql)
+  root:  bun run db:migrate
+Changes to generated files:
+  packages/db/migrations/0001_nosy_hitman.sql  ADDED by drizzle-kit, then one line added by hand:
+    matches made before this count as sent (telegram_at = created_at), so nobody gets old ones.
+  packages/db/migrations/meta/  CHANGED by drizzle-kit
+
+What it does (owner's decisions, 7 Dec):
+  - New matches for one owner go out as ONE Telegram message, a minute after they are found, so
+    matches found close together (several posts, several photos) are counted together:
+    "Rok Pet: 3 found pets might be Tiger and Leo. Check the photos." plus the Alerts link.
+  - While unread, a reminder every 15 minutes, at most 4 (one hour), then quiet until the next
+    new match. A newer message starts a new round and the old round stops.
+  - Read = the owner opens Alerts, or taps "Seen" under the message (every match counts as read).
+  - Goes to the chat the bot saved at the phone check; people with no linked chat get email only.
+    Without a bot token (local) messages land in .data/outbox like the emails.
+Schema: matches.telegram_at (sent), matches.seen_at (read), table telegram_nudges (one round per
+  owner: round id, reminders sent, last sent).
+Code: packages/core/src/matching/telegramAlert.{text,repo,service}.ts; job telegram-matches
+  (apps/worker/src/jobs/telegramMatches.ts); bot "Seen" button (apps/worker/src/bot.ts);
+  findMatchesFor queues the message; listAlerts marks matches read; rules TELEGRAM_* in rules.ts;
+  enqueue takes a delay; sendTelegramMessage takes buttons.
+
+Checked: typecheck in all workspaces, 45 core tests (4 new on the message text). Live on the local
+database with the token removed (outbox): two alerts queued at once gave one message for all 8
+matches; reminders 1 to 4 sent, the 5th not; a new match started a new round and the old round's
+reminder sent nothing; "Seen" stopped the reminders; a chat Rok Pet does not know is ignored.
+Not checked: tapping the real button in the Telegram app (needs the real bot and a linked phone).
+
 -----------------------------------------------------------------
 NEXT ENTRIES: copy this shape
 -----------------------------------------------------------------

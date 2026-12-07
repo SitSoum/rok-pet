@@ -156,10 +156,25 @@ export const matches = pgTable(
     distanceM: integer('distance_m').notNull(),
     status: matchStatus('status').notNull().default('new'),
     emailedAt: tsz('emailed_at'),
+    // Sent in a Telegram message (each match goes out once, batched with others found close by)
+    telegramAt: tsz('telegram_at'),
+    // The owner opened Alerts or tapped "Seen" in Telegram; the reminders stop
+    seenAt: tsz('seen_at'),
     createdAt: createdAt(),
   },
   (t) => [uniqueIndex('matches_pair_uq').on(t.lostPostId, t.foundPostId)],
 );
+
+// Telegram reminders for unread matches: one round per message, a reminder every 15 minutes,
+// at most 4. A newer message starts a new round, and the old round's reminders stop.
+export const telegramNudges = pgTable('telegram_nudges', {
+  userId: text('user_id')
+    .primaryKey()
+    .references(() => user.id, { onDelete: 'cascade' }),
+  round: uuid('round').notNull(),
+  reminders: integer('reminders').notNull().default(0),
+  lastSentAt: tsz('last_sent_at').notNull(),
+});
 
 export const claims = pgTable(
   'claims',
