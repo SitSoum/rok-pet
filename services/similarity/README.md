@@ -10,7 +10,13 @@ two never mix: each one is stored with its model name.
 ## 1. Make the model file (once)
 
 The model is DINOv2 large, exported to ONNX. It is about 1.2 GB, so it is not in the repo.
-On a machine with Python:
+
+If you have the packed model (`dist/models/similarity-models.tar`, checked by `SHA256SUMS`
+beside it), take `model.onnx` out of it, save it as `dinov2-large.onnx` in the models folder,
+and set `SIMILARITY_MODEL_OUTPUT=output` in `.env`: that export answers one 1,024-number row
+named `output`. Its `manifest.json` gives the model file's SHA-256.
+
+Otherwise, on a machine with Python:
 
 ```
 pip install "optimum[exporters]"
