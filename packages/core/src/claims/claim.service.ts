@@ -122,25 +122,35 @@ export async function getClaimForFinder(viewer: Viewer, id: string): Promise<Fin
 // =========================
 // ANSWER (FINDER)
 // =========================
+// The finder says yes or no to a waiting claim (FR-15). A "yes" shares both phone numbers (FR-16),
+// so both posts must still be open: a post its owner closed or staff hid (a scam) shares nothing.
+// viewer: the finder (a guest finder becomes the owner of the report here); id: the claim; yes: the answer.
+// Returns nothing; the owner gets an email with the answer.
 export async function answerClaim(viewer: Viewer, id: string, yes: boolean): Promise<void> {
   const row = await findClaim(id);
   if (!row) throw notFound();
   await ensureFinder(viewer, row.foundPostId);
-  // "yes" shares the finder's number, so it must be a checked one
+  // 1. "yes" shares the finder's number, so it must be a checked one
   if (yes && !viewer.phoneVerified) throw new AppError('phone_required', 403);
 
+  // 2. both posts still open (not closed, not hidden)
+  const lost = await findPost(row.lostPostId);
+  const found = await findPost(row.foundPostId);
+  if (!lost || !found || !isOpen(lost) || !isOpen(found)) throw new AppError('post_closed', 409);
+
+  // 3. save the answer while the claim still waits
   const changed = await answerClaimRow(id, yes ? 'yes' : 'no');
   if (!changed) throw new AppError('claim_closed', 409);
   if (yes) await markPairMatched(row.lostPostId, row.foundPostId, row.claim.matchId);
 
+  // 4. tell the owner
   const owner = await findContact(row.claim.ownerId);
-  const lost = await findPost(row.lostPostId);
   if (owner) {
     await queueEmail({
       to: owner.email,
       locale: owner.locale,
       template: 'claimAnswered',
-      data: { yes, petName: petNameFor(lost?.name ?? null, owner.locale), link: appUrl(`/claims/${id}`) },
+      data: { yes, petName: petNameFor(lost.name, owner.locale), link: appUrl(`/claims/${id}`) },
     });
   }
 }

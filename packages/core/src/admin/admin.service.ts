@@ -1,6 +1,6 @@
 import { photoUrl } from '@rokpet/clients/storage';
 import { db, schema } from '@rokpet/db';
-import { and, eq } from 'drizzle-orm';
+import { and, eq, isNull } from 'drizzle-orm';
 import { formatPhone, maskPhone } from '../accounts/phone';
 import { toCard, type PostCard } from '../posts/post.view';
 import { AppError, forbidden, notFound } from '../shared/errors';
@@ -19,7 +19,7 @@ import {
   reportQueue,
   reportsForPost,
 } from './admin.repo';
-import { ACTIONS, type AdminPostFilters, type LandmarkAdminInput } from './admin.rules';
+import { ACTIONS, BANNED_OWNER_REASON, type AdminPostFilters, type LandmarkAdminInput } from './admin.rules';
 
 const { posts, abuseReports, adminActions, user, session, landmarks } = schema;
 
@@ -215,7 +215,9 @@ export async function dismissReports(viewer: Viewer | null, postId: string, reas
 // =========================
 // ACTIONS: USERS (FR-23, FR-24)
 // =========================
-// A ban ends every session at once (sessions live in the database, NFR-5)
+// Bans a user (FR-23). A ban ends every session at once (sessions live in the database, NFR-5)
+// and hides the posts still showing, so a scammer's posts go down with the ban.
+// viewer: an admin; id: the user; reason: why, for the log. Returns nothing.
 export async function banUser(viewer: Viewer | null, id: string, reason: string) {
   const admin = requireAdmin(viewer);
   if (id === admin.id) throw new AppError('cannot_ban_self');
@@ -223,17 +225,30 @@ export async function banUser(viewer: Viewer | null, id: string, reason: string)
   if (!target) throw notFound();
   if (target.role === 'admin') throw new AppError('cannot_ban_admin');
   await logged(admin, ACTIONS.banUser, { type: 'user', id }, reason, async (tx) => {
+    // 1. mark banned and end every session
     await tx.update(user).set({ banned: true, banReason: reason }).where(eq(user.id, id));
     await tx.delete(session).where(eq(session.userId, id));
+    // 2. hide their posts that are still showing
+    await tx
+      .update(posts)
+      .set({ hiddenAt: new Date(), hiddenReason: BANNED_OWNER_REASON })
+      .where(and(eq(posts.ownerId, id), isNull(posts.hiddenAt)));
   });
 }
 
+// Lifts a ban (FR-23) and brings back the posts the ban hid. Posts staff hid on their own
+// (another reason) stay hidden: they were hidden for what they said, not for who wrote them.
+// viewer: an admin; id: the user; reason: why, for the log. Returns nothing.
 export async function unbanUser(viewer: Viewer | null, id: string, reason: string) {
   const admin = requireAdmin(viewer);
   const target = await adminFindUser(id);
   if (!target) throw notFound();
   await logged(admin, ACTIONS.unbanUser, { type: 'user', id }, reason, async (tx) => {
     await tx.update(user).set({ banned: false, banReason: null, banExpires: null }).where(eq(user.id, id));
+    await tx
+      .update(posts)
+      .set({ hiddenAt: null, hiddenReason: null })
+      .where(and(eq(posts.ownerId, id), eq(posts.hiddenReason, BANNED_OWNER_REASON)));
   });
 }
 

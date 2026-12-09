@@ -32,6 +32,9 @@ export const adminPostFilters = z.object({
 });
 export type AdminPostFilters = z.infer<typeof adminPostFilters>;
 
+// posts.hidden_reason of the posts a ban hid; unban brings back only these, not posts staff hid one by one
+export const BANNED_OWNER_REASON = 'Owner banned';
+
 // Names in the audit log (admin_actions.action)
 export const ACTIONS = {
   hidePost: 'hide_post',
